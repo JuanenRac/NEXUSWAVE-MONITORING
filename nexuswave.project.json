@@ -10,6 +10,8 @@
   ],
   "deployment_target": "Host computer with Python 3.11+",
   "maturity": "scaffolding",
+  "evidence": "none",
+  "hardware_bound": false,
   "family": "Core Services",
   "parent": null,
   "native_version": "0.0.1",
