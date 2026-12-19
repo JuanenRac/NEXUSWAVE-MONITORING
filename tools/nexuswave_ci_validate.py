@@ -15,7 +15,8 @@ from pathlib import Path
 
 LANGS = ["", "_spa", "_deu", "_fra", "_ita", "_jpn", "_zho", "_por"]
 MANIFEST_KEYS = ["schema_version", "ecosystem", "name", "version", "role", "stack", "technologies",
-                 "deployment_target", "maturity", "family", "parent", "native_version", "build", "notes"]
+                 "deployment_target", "maturity", "evidence",
+                 "hardware_bound", "family", "parent", "native_version", "build", "notes"]
 VERSION_RE = re.compile(r"^\d+\.\d+\.\d+$")
 
 
