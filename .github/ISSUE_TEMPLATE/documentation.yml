@@ -1,0 +1,26 @@
+# NEXUSWAVE - Documentation form
+# Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+name: Documentation problem
+description: Something in the documents is wrong, missing or unclear.
+title: "[Docs]: "
+labels: ["documentation"]
+body:
+  - type: input
+    id: repository
+    attributes:
+      label: Affected repository
+      placeholder: "NEXUSWAVE-MONITORING"
+    validations:
+      required: true
+  - type: textarea
+    id: where
+    attributes:
+      label: File and section
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: What is wrong and what it should say
+    validations:
+      required: true

@@ -1,0 +1,14 @@
+{
+  "inputs": [
+    "Telemetry and health reports"
+  ],
+  "repository": "NEXUSWAVE-MONITORING",
+  "modules": [
+    "Alarm rules",
+    "Alarm state",
+    "History"
+  ],
+  "outputs": [
+    "NEXUSWAVE-SERVER"
+  ]
+}

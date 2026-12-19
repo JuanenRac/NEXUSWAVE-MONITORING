@@ -1,0 +1,35 @@
+# NEXUSWAVE - Hardware validation form
+# Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+name: Hardware validation result
+description: Record a controlled validation on real hardware.
+title: "[Hardware]: "
+labels: ["status: needs hardware to verify"]
+body:
+  - type: input
+    id: repository
+    attributes:
+      label: Affected repository
+      placeholder: "NEXUSWAVE-MONITORING"
+    validations:
+      required: true
+  - type: textarea
+    id: configuration
+    attributes:
+      label: Safe test configuration (hardware revision, software version, safety boundary)
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: Observed result and evidence
+    validations:
+      required: true
+  - type: checkboxes
+    id: safety
+    attributes:
+      label: Safety declaration
+      options:
+        - label: The test was done with a dummy load or without an RF stage, within the law of the place.
+          required: true
+        - label: This report does not present a simulated result as a physical validation.
+          required: true

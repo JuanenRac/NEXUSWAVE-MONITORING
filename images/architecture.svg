@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 298" width="1200" height="298" role="img">
+<title>NEXUSWAVE-MONITORING architecture</title>
+<style>.flow{stroke-dasharray:6 10;animation:flow 2.4s linear infinite}@keyframes flow{to{stroke-dashoffset:-32}}</style>
+<rect width="1200" height="298" rx="16" fill="#020817"/>
+<text x="190" y="44" text-anchor="middle" font-family="'Segoe UI',Roboto,Arial,sans-serif" font-size="15" font-weight="700" fill="#94A3B8">RECEIVES</text>
+<text x="1010" y="44" text-anchor="middle" font-family="'Segoe UI',Roboto,Arial,sans-serif" font-size="15" font-weight="700" fill="#94A3B8">DELIVERS</text>
+<rect x="410" y="24" width="380" height="250" rx="14" fill="#05132E" stroke="#38BDF8" stroke-width="2"/>
+<text x="600" y="58" text-anchor="middle" font-family="'Segoe UI',Roboto,Arial,sans-serif" font-size="20" font-weight="700" fill="#F8FAFC">NEXUSWAVE-MONITORING</text>
+<rect x="440" y="103.0" width="320" height="42" rx="8" fill="#0A2A5E"/>
+<text x="600" y="130.0" text-anchor="middle" font-family="'Segoe UI',Roboto,Arial,sans-serif" font-size="16" font-weight="500" fill="#E2E8F0">Alarm rules</text>
+<rect x="440" y="159.0" width="320" height="42" rx="8" fill="#0A2A5E"/>
+<text x="600" y="186.0" text-anchor="middle" font-family="'Segoe UI',Roboto,Arial,sans-serif" font-size="16" font-weight="500" fill="#E2E8F0">Alarm state</text>
+<rect x="440" y="215.0" width="320" height="42" rx="8" fill="#0A2A5E"/>
+<text x="600" y="242.0" text-anchor="middle" font-family="'Segoe UI',Roboto,Arial,sans-serif" font-size="16" font-weight="500" fill="#E2E8F0">History</text>
+<rect x="40" y="151.0" width="300" height="56" rx="10" fill="#05132E" stroke="#94A3B8"/>
+<text x="190" y="185.0" text-anchor="middle" font-family="'Segoe UI',Roboto,Arial,sans-serif" font-size="16" font-weight="500" fill="#F8FAFC">Telemetry and health reports</text>
+<path class="flow" d="M 340 179.0 C 375 179.0, 375 179.0, 410 179.0" fill="none" stroke="#38BDF8" stroke-width="2"/>
+<rect x="860" y="151.0" width="300" height="56" rx="10" fill="#05132E" stroke="#94A3B8"/>
+<text x="1010" y="185.0" text-anchor="middle" font-family="'Segoe UI',Roboto,Arial,sans-serif" font-size="16" font-weight="500" fill="#F8FAFC">NEXUSWAVE-SERVER</text>
+<path class="flow" d="M 790 179.0 C 825 179.0, 825 179.0, 860 179.0" fill="none" stroke="#38BDF8" stroke-width="2"/>
+</svg>

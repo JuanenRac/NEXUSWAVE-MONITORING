@@ -1,0 +1,26 @@
+# NEXUSWAVE - Improvement form
+# Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+name: Improvement proposal
+description: Propose a change or a new capability.
+title: "[Idea]: "
+labels: ["enhancement"]
+body:
+  - type: input
+    id: repository
+    attributes:
+      label: Affected repository
+      placeholder: "NEXUSWAVE-MONITORING"
+    validations:
+      required: true
+  - type: textarea
+    id: need
+    attributes:
+      label: What you need and why
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposal
+    validations:
+      required: false

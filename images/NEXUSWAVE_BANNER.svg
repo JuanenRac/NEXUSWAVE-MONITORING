@@ -1,0 +1,242 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 480" width="1280" height="480" role="img">
+<title>NEXUSWAVE-MONITORING</title>
+<desc>Telemetry and alarm service of the server</desc>
+<defs xmlns="http://www.w3.org/2000/svg">
+    <clipPath id="canvasClip">
+      <rect x="0" y="0" width="1280" height="720" />
+    </clipPath>
+    <radialGradient id="bgRadial" cx="50%" cy="42%" r="65%">
+      <stop offset="0%" stop-color="#0A2A5E" />
+      <stop offset="48%" stop-color="#05132E" />
+      <stop offset="100%" stop-color="#020817" />
+    </radialGradient>
+    <radialGradient id="centerAura" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.72" />
+      <stop offset="45%" stop-color="#0284C7" stop-opacity="0.28" />
+      <stop offset="100%" stop-color="#020817" stop-opacity="0" />
+    </radialGradient>
+    <pattern id="worldDots" width="7" height="7" patternUnits="userSpaceOnUse">
+      <circle cx="3.5" cy="3.5" r="1.4" fill="#3B82F6" fill-opacity="0.28" />
+    </pattern>
+    <clipPath id="worldMapClip">
+      <path d="M 90 55 L 250 45 L 365 70 L 340 135 L 295 180 L 285 225 L 240 235 L 195 185 L 135 130 Z" />
+      <path d="M 290 250 L 365 270 L 405 325 L 365 405 L 325 425 L 300 350 Z" />
+      <path d="M 555 55 L 685 48 L 710 120 L 635 148 L 560 132 Z" />
+      <path d="M 550 160 L 665 160 L 710 235 L 665 345 L 615 352 L 585 262 L 545 215 Z" />
+      <path d="M 710 50 L 1055 65 L 1145 135 L 1095 225 L 955 245 L 855 215 L 745 180 Z" />
+      <path d="M 980 280 L 1105 280 L 1125 345 L 1030 362 L 975 332 Z" />
+    </clipPath>
+    <linearGradient id="silverMetal" x1="0%" y1="0%" x2="15%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF" />
+      <stop offset="32%" stop-color="#E2E8F0" />
+      <stop offset="62%" stop-color="#94A3B8" />
+      <stop offset="86%" stop-color="#F8FAFC" />
+      <stop offset="100%" stop-color="#64748B" />
+    </linearGradient>
+    <linearGradient id="silverBevel" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#475569" />
+      <stop offset="100%" stop-color="#0F172A" />
+    </linearGradient>
+    <linearGradient id="electricBlue" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#7DD3FC" />
+      <stop offset="35%" stop-color="#38BDF8" />
+      <stop offset="70%" stop-color="#0284C7" />
+      <stop offset="100%" stop-color="#1D4ED8" />
+    </linearGradient>
+    <linearGradient id="blueOrbitGloss" x1="0%" y1="100%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#38BDF8" />
+      <stop offset="45%" stop-color="#0369A1" />
+      <stop offset="80%" stop-color="#BAE6FD" />
+      <stop offset="100%" stop-color="#0284C7" />
+    </linearGradient>
+    <linearGradient id="rfArcGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#BAE6FD" />
+      <stop offset="45%" stop-color="#38BDF8" />
+      <stop offset="100%" stop-color="#0369A1" />
+    </linearGradient>
+    <radialGradient id="nodeSphere" cx="35%" cy="32%" r="65%">
+      <stop offset="0%" stop-color="#E0F2FE" />
+      <stop offset="40%" stop-color="#38BDF8" />
+      <stop offset="85%" stop-color="#0369A1" />
+      <stop offset="100%" stop-color="#0C4A6E" />
+    </radialGradient>
+    <linearGradient id="shimmerGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0" />
+      <stop offset="25%" stop-color="#ffffff" stop-opacity="0" />
+      <stop offset="50%" stop-color="#ffffff" stop-opacity="0.72" />
+      <stop offset="75%" stop-color="#ffffff" stop-opacity="0" />
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0" />
+    </linearGradient>
+    <linearGradient id="subLineLeft" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.1" />
+      <stop offset="100%" stop-color="#38BDF8" stop-opacity="0.95" />
+    </linearGradient>
+    <linearGradient id="subLineRight" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.95" />
+      <stop offset="100%" stop-color="#38BDF8" stop-opacity="0.1" />
+    </linearGradient>
+    <filter id="blueGlow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="5.5" result="blur" />
+      <feMerge>
+        <feMergeNode in="blur" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+    <style>
+      .sub-ecosystem {
+        font-family: 'Montserrat', 'Segoe UI', Roboto, Arial, sans-serif;
+        font-weight: 500;
+        font-size: 21px;
+        letter-spacing: 7.5px;
+        fill: #F1F5F9;
+      }
+      .feature-label {
+        font-family: 'Montserrat', 'Segoe UI', Roboto, Arial, sans-serif;
+        font-weight: 600;
+        font-size: 21px;
+        letter-spacing: 1.5px;
+        fill: #F8FAFC;
+      }
+      .footer-motto {
+        font-family: 'Montserrat', 'Segoe UI', Roboto, Arial, sans-serif;
+        font-weight: 500;
+        font-size: 19px;
+        letter-spacing: 6.5px;
+        fill: #E2E8F0;
+      }
+      @keyframes flowOrganicLeft {
+        0% { transform: translate3d(0px, 0px, 0); }
+        50% { transform: translate3d(-640px, -4px, 0); }
+        100% { transform: translate3d(-1280px, 0px, 0); }
+      }
+      @keyframes flowOrganicRight {
+        0% { transform: translate3d(-1280px, 0px, 0); }
+        50% { transform: translate3d(-640px, 4px, 0); }
+        100% { transform: translate3d(0px, 0px, 0); }
+      }
+      .wave-org-1 { animation: flowOrganicLeft 15s linear infinite; }
+      .wave-org-2 { animation: flowOrganicRight 19s linear infinite; }
+      @keyframes rfWave {
+        0% { transform: scale(0.96) translate(-8px, 4px); opacity: 0; }
+        18% { opacity: 0.95; }
+        85% { opacity: 0.85; }
+        100% { transform: scale(1.08) translate(12px, -6px); opacity: 0; }
+      }
+      .dt-arc-1 { transform-origin: 745px 190px; animation: rfWave 2.8s cubic-bezier(0.16, 1, 0.3, 1) infinite; }
+      .dt-arc-2 { transform-origin: 745px 190px; animation: rfWave 2.8s cubic-bezier(0.16, 1, 0.3, 1) infinite 0.9s; }
+      .dt-arc-3 { transform-origin: 745px 190px; animation: rfWave 2.8s cubic-bezier(0.16, 1, 0.3, 1) infinite 1.8s; }
+      @keyframes glowPulse {
+        0%, 100% { opacity: 0.72; transform: scale(1); }
+        50% { opacity: 0.96; transform: scale(1.05); }
+      }
+      .core-glow { transform-origin: 640px 235px; animation: glowPulse 4.5s ease-in-out infinite; }
+      @keyframes orbitGlow {
+        0%, 100% { filter: drop-shadow(0 0 4px rgba(56,189,248,0.45)); }
+        50% { filter: drop-shadow(0 0 14px rgba(56,189,248,0.9)); }
+      }
+      .orbit-active { animation: orbitGlow 3.5s infinite ease-in-out; }
+      @keyframes nodeGlow {
+        0%, 100% { filter: brightness(1); }
+        50% { filter: brightness(1.45); }
+      }
+      .net-node-a { animation: nodeGlow 2.6s infinite ease-in-out 0s; }
+      .net-node-b { animation: nodeGlow 2.6s infinite ease-in-out 0.7s; }
+      .net-node-c { animation: nodeGlow 2.6s infinite ease-in-out 1.4s; }
+      @keyframes spinSlow {
+        0% { transform: rotate(0deg); }
+        100% { transform: rotate(360deg); }
+      }
+      .rds-arrows {
+        transform-origin: 0px 0px;
+        animation: spinSlow 9s linear infinite;
+      }
+      @keyframes fmStereoPulse {
+        0%, 100% { opacity: 0.45; }
+        50% { opacity: 1; }
+      }
+      .fm-st-1 { animation: fmStereoPulse 1.8s infinite ease-in-out 0.0s; }
+      .fm-st-2 { animation: fmStereoPulse 1.8s infinite ease-in-out 0.25s; }
+      .fm-st-3 { animation: fmStereoPulse 1.8s infinite ease-in-out 0.5s; }
+      .fm-st-4 { animation: fmStereoPulse 1.8s infinite ease-in-out 0.75s; }
+      @keyframes shimmerNexus {
+        0% { transform: translate3d(-240px, 0, 0) skewX(-22deg); }
+        100% { transform: translate3d(1120px, 0, 0) skewX(-22deg); }
+      }
+      .shimmer-bar { animation: shimmerNexus 3.6s linear infinite; }
+    </style>
+  </defs>
+  
+<rect width="1280" height="480" fill="url(#bgRadial)"/>
+<g transform="translate(0,-215)" opacity="0.8"><g xmlns="http://www.w3.org/2000/svg" id="nx-waves" clip-path="url(#canvasClip)" fill="none" stroke-linecap="round">
+    <g class="wave-org-1" opacity="0.78">
+      <path d="M -1280 326 C -1060 282, -880 360, -640 326 C -400 292, -220 362, 0 326                C 220 282, 400 360, 640 326 C 880 292, 1060 362, 1280 326                C 1500 282, 1680 360, 1920 326 C 2160 292, 2340 362, 2560 326" stroke="#7DD3FC" stroke-width="2.1" filter="url(#blueGlow)" />
+      <path d="M -1280 336 C -1030 368, -850 294, -640 336 C -430 378, -240 296, 0 336                C 250 368, 430 294, 640 336 C 850 378, 1040 296, 1280 336                C 1530 368, 1710 294, 1920 336 C 2130 378, 2320 296, 2560 336" stroke="#38BDF8" stroke-width="1.4" />
+      <path d="M -1280 345 C -1000 312, -820 370, -640 345 C -460 320, -260 368, 0 345                C 280 312, 460 370, 640 345 C 820 320, 1020 368, 1280 345                C 1560 312, 1740 370, 1920 345 C 2100 320, 2300 368, 2560 345" stroke="#0284C7" stroke-width="1.05" />
+    </g>
+    <g class="wave-org-2" opacity="0.58">
+      <path d="M -1280 330 C -1010 296, -810 364, -640 330 C -470 296, -250 362, 0 330                C 270 296, 470 364, 640 330 C 810 296, 1030 362, 1280 330                C 1550 296, 1750 364, 1920 330 C 2090 296, 2310 362, 2560 330" stroke="#E0F2FE" stroke-width="1.5" />
+    </g>
+  </g>
+  </g>
+<g transform="translate(250.2,9.3) scale(0.58)"><g xmlns="http://www.w3.org/2000/svg" id="nx-mark">
+    <g stroke="#7DD3FC" stroke-width="1.4" opacity="0.65">
+      <line x1="768" y1="158" x2="818" y2="212" />
+      <line x1="744" y1="216" x2="818" y2="212" />
+      <line x1="744" y1="216" x2="788" y2="278" />
+      <line x1="818" y1="212" x2="788" y2="278" />
+      <line x1="744" y1="216" x2="718" y2="316" />
+      <line x1="788" y1="278" x2="718" y2="316" />
+    </g>
+    <path class="orbit-active" d="M 482 288 C 406 266, 402 184, 516 134 C 624 86, 770 90, 818 144 C 844 172, 838 210, 812 234              C 826 200, 822 165, 790 144 C 738 110, 610 116, 516 160 C 438 196, 435 254, 494 272 Z" fill="url(#blueOrbitGloss)" />
+    <path class="orbit-active" d="M 490 168 C 410 222, 400 306, 498 322 C 586 336, 722 304, 792 248 C 808 234, 818 220, 822 204              C 805 225, 782 244, 750 258 C 672 294, 565 306, 508 288 C 458 273, 460 220, 510 178 Z" fill="url(#blueOrbitGloss)" />
+    <g fill="url(#silverBevel)" transform="translate(5, 6)">
+      <path d="M 520 132 L 604 132 C 652 132, 672 158, 662 208 L 652 254 C 642 302, 610 320, 560 320 L 496 320 L 526 184 L 566 184 L 546 276 L 572 276 C 596 276, 610 264, 616 238 L 622 204 C 628 178, 618 168, 596 168 L 538 168 Z" />
+      <path d="M 652 132 L 826 132 L 816 172 L 752 172 L 720 320 L 676 320 L 708 172 L 642 172 Z" />
+    </g>
+    <g fill="url(#silverMetal)">
+      <path d="M 520 132 L 604 132 C 652 132, 672 158, 662 208 L 652 254 C 642 302, 610 320, 560 320 L 496 320 L 526 184 L 566 184 L 546 276 L 572 276 C 596 276, 610 264, 616 238 L 622 204 C 628 178, 618 168, 596 168 L 538 168 Z" />
+      <path d="M 652 132 L 826 132 L 816 172 L 752 172 L 720 320 L 676 320 L 708 172 L 642 172 Z" />
+    </g>
+    <g>
+      <circle class="net-node-a" cx="768" cy="158" r="5.5" fill="url(#nodeSphere)" />
+      <circle class="net-node-b" cx="818" cy="212" r="7" fill="url(#nodeSphere)" />
+      <circle class="net-node-c" cx="744" cy="216" r="7.5" fill="url(#nodeSphere)" />
+      <circle class="net-node-a" cx="788" cy="278" r="8.5" fill="url(#nodeSphere)" />
+      <circle class="net-node-b" cx="718" cy="316" r="5" fill="url(#nodeSphere)" />
+    </g>
+    <g fill="url(#rfArcGrad)" filter="url(#blueGlow)">
+      <path class="dt-arc-1" d="M 814 96 C 854 122, 868 172, 842 224 C 856 176, 842 134, 808 106 Z" />
+      <path class="dt-arc-2" d="M 858 64 C 912 102, 930 172, 892 244 C 912 178, 894 116, 850 76 Z" />
+      <path class="dt-arc-3" d="M 902 32 C 972 82, 994 172, 942 264 C 970 180, 948 98, 892 46 Z" />
+    </g>
+  </g>
+  </g>
+<g transform="translate(154.8,-86) scale(0.78)"><g xmlns="http://www.w3.org/2000/svg" id="nx-wordmark">
+    <g fill="url(#silverMetal)">
+      <path d="M 206 392 L 222 392 L 266 442 L 266 392 L 281 392 L 281 464 L 266 464 L 221 413 L 221 464 L 206 464 Z" />
+      <path d="M 302 392 L 368 392 L 368 405 L 318 405 L 318 421 L 362 421 L 362 434 L 318 434 L 318 451 L 369 451 L 369 464 L 302 464 Z" />
+      <path d="M 382 392 L 401 392 L 422 419 L 443 392 L 462 392 L 432 428 L 464 464 L 445 464 L 422 437 L 399 464 L 380 464 L 412 428 Z" />
+      <path d="M 476 392 L 492 392 L 492 435 C 492 446, 499 452, 512 452 C 525 452, 532 446, 532 435 L 532 392 L 548 392 L 548 436 C 548 455, 534 466, 512 466 C 490 466, 476 455, 476 436 Z" />
+      <path d="M 578 392 L 626 392 C 631 392, 634 395, 634 399 L 634 405 L 584 405 C 579 405, 577 407, 577 411 C 577 415, 579 417, 584 417 L 616 417 C 630 417, 637 424, 637 438 L 637 444 C 637 458, 629 464, 615 464 L 566 464 L 566 451 L 614 451 C 619 451, 621 449, 621 444 L 621 439 C 621 434, 619 432, 614 432 L 582 432 C 568 432, 561 425, 561 412 L 561 408 C 561 397, 567 392, 578 392 Z" />
+    </g>
+    <g fill="url(#electricBlue)">
+      <path d="M 652 392 L 669 392 L 685 444 L 703 396 L 716 396 L 734 444 L 750 392 L 767 392 L 743 464 L 728 464 L 709 417 L 690 464 L 675 464 Z" />
+      <path d="M 808 392 L 826 392 L 862 464 L 844 464 L 836 448 L 797 448 L 789 464 L 772 464 Z M 817 408 L 803 435 L 830 435 Z" />
+      <path d="M 868 392 L 886 392 L 912 446 L 938 392 L 956 392 L 920 464 L 904 464 Z" />
+      <path d="M 970 392 L 1038 392 L 1038 405 L 986 405 L 986 421 L 1032 421 L 1032 434 L 986 434 L 986 451 L 1039 451 L 1039 464 L 970 464 Z" />
+    </g>
+    <clipPath id="nexusTextClip">
+      <rect x="200" y="388" width="846" height="82" />
+    </clipPath>
+    <g clip-path="url(#nexusTextClip)">
+      <rect class="shimmer-bar" x="0" y="388" width="220" height="82" fill="url(#shimmerGrad)" />
+    </g>
+  </g>
+  </g>
+<rect x="240" y="299" width="280" height="2" fill="url(#subLineLeft)"/>
+<rect x="760" y="299" width="280" height="2" fill="url(#subLineRight)"/>
+<circle cx="640" cy="300" r="4" fill="#38BDF8"/>
+<text x="640" y="358" text-anchor="middle" font-family="'Montserrat','Segoe UI',Roboto,Arial,sans-serif" font-weight="700" font-size="46" letter-spacing="8" fill="#E2E8F0">MONITORING</text>
+<text x="640" y="402" text-anchor="middle" font-family="'Montserrat','Segoe UI',Roboto,Arial,sans-serif" font-weight="500" font-size="22" fill="#BAE6FD">Telemetry and alarm service of the server</text>
+<text x="640" y="450" text-anchor="middle" font-family="'Montserrat','Segoe UI',Roboto,Arial,sans-serif" font-weight="500" font-size="16" letter-spacing="6" fill="#94A3B8">ANALOG FM BROADCAST ECOSYSTEM</text>
+</svg>
