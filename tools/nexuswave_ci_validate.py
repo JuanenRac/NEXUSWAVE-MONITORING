@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """NEXUSWAVE - checks the manifest, the versions, the changelog, the eight READMEs and the pictures.
 
-Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 
 Canonical copy in NEXUSWAVE-DOCS/tools; the other repositories carry a copy written by sync_common.py.
 """

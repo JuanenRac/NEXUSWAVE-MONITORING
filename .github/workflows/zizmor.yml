@@ -1,5 +1,5 @@
 # NEXUSWAVE - static analysis of the workflows.
-# Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+# Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 # Calls the shared reusable workflow (zizmor), pinned by its full commit SHA. Only findings of high severity fail the job.
 name: zizmor
 

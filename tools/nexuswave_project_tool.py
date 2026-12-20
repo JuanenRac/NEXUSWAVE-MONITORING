@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """NEXUSWAVE - builds, tests or runs a repository according to the files it carries.
 
-Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 
 Usage: nexuswave_project_tool.py {build|test|build-test|run} [repository]
 Canonical copy in NEXUSWAVE-DOCS/tools; the other repositories carry a copy written by sync_common.py.
