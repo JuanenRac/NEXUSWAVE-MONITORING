@@ -1,6 +1,6 @@
 # Alarms
 
-A rule has a metric and a low and/or high limit, and optionally a hysteresis: once raised, the alarm clears only when the value is back inside the limits by at least that margin. Delays are not implemented yet.
+A rule has a metric and a low and/or high limit, and optionally a hysteresis: once raised, the alarm clears only when the value is back inside the limits by at least that margin. A rule may also set `raise_after_s` and `clear_after_s`: the value must stay out of limits, or back inside them, for that long before the alarm changes; a reading that goes back starts the wait again. The library has no clock: the caller passes the time of every reading, and a rule with a delay refuses a reading without it. The chain rules have no delay.
 
 ## Chains
 
