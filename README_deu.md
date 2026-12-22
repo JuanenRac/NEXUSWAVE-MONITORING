@@ -39,6 +39,14 @@ NEXUSWAVE ist eine modulare Plattform aus Knoten, Teilsystemen und Werkzeugen, u
 
 Eine Bibliothek, mit der der Server Telemetrie und Zustandsberichte in Alarme und Verlauf umwandeln soll; der Server ist noch nicht an sie angebunden. Sie entscheidet, wann ein Alarm ausgelöst, quittiert und gelöscht wird. Außerdem gibt es Alarmregeln über den Zustand der Audiokette, mit einem Alarm je Stufe, der ab einer einstellbaren Schwere ausgelöst wird, und einer optionalen Hysterese, sowie eine Konfigurationsdatei für die Regeln, die Schwere jedes Zustands und die Größe des Verlaufs.
 
+## Bildschirmfotos
+
+<p align="center">
+  <img src="docs/screenshots/monitoring-alarm.png" alt="Echte Ausgabe des Befehls, der eine Alarmregel erprobt, mit erfundenen Messwerten." width="100%">
+</p>
+
+<p align="center"><em>Echte Ausgabe des Befehls, der eine Alarmregel erprobt, mit erfundenen Messwerten.</em></p>
+
 ## Projektstatus
 
 🟢 Fertig und geprüft · 🟡 Funktioniert mit bekannten Grenzen · 🟠 Teilweise oder ungeprüft · 🔴 Nicht vorhanden
