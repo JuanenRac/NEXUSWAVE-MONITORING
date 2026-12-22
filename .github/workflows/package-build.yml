@@ -1,0 +1,178 @@
+# NEXUSWAVE-MONITORING - Package build. Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
+# Started by hand only (workflow_dispatch), by the owner, on a commit of main. It builds the Python wheel twice and stops unless both builds give the same bytes.
+# It holds no key, signs nothing and publishes no release: the files, SHA256SUMS and build-manifest.json are one artifact with a build-provenance attestation.
+name: Package build (manual)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: package-build-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  plan:
+    name: Plan the build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    outputs:
+      version: ${{ steps.plan.outputs.version }}
+    steps:
+      - name: Only the owner starts a build
+        env:
+          ACTOR: ${{ github.actor }}
+          OWNER: ${{ github.repository_owner }}
+        run: '[ "$ACTOR" = "$OWNER" ] || { echo "::error::only the owner of the repository starts a build"; exit 1; }'
+
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      - name: Make sure the commit belongs to the main branch
+        run: |
+          git merge-base --is-ancestor HEAD refs/remotes/origin/main || { echo "::error::the commit is not part of the main branch; merge it first"; exit 1; }
+
+      - name: Read the version
+        id: plan
+        run: |
+          set -euo pipefail
+          version="$(python3 -c "import json; print(json.load(open('nexuswave.project.json', encoding='utf-8'))['version'])")"
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::bad version $version"; exit 1; }
+          grep -q "^## \[$version\]" CHANGELOG.md || { echo "::error::CHANGELOG.md has no section for $version"; exit 1; }
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+  build:
+    name: Build (${{ matrix.id }})
+    needs: plan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        id: [build-1, build-2]
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.11"
+
+      - name: Build the files
+        run: |
+          set -euo pipefail
+          SOURCE_DATE_EPOCH="$(git log -1 --format=%ct HEAD)"
+          export SOURCE_DATE_EPOCH
+          mkdir -p out
+          python -m pip wheel . --no-deps --wheel-dir out
+          ls -l out
+
+      - name: Upload the files of this build
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: parts-${{ matrix.id }}
+          path: out/*
+          if-no-files-found: error
+          retention-days: 7
+
+  collect:
+    name: Collect, check and attest
+    needs: [plan, build]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    env:
+      VERSION: ${{ needs.plan.outputs.version }}
+      TOOLCHAIN: "Python 3.11, pip wheel"
+      REPRODUCIBLE: "true"
+    steps:
+      - name: Download the builds
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: parts-*
+          path: parts
+
+      - name: Compare the builds and write SHA256SUMS and the build manifest
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import hashlib, json, os, shutil
+          from pathlib import Path
+
+          builds = sorted(p for p in Path("parts").iterdir() if p.is_dir())
+          wanted = 2 if os.environ["REPRODUCIBLE"] == "true" else 1
+          assert len(builds) == wanted, f"expected {wanted} build(s), found {len(builds)}"
+
+          def digests(folder):
+              return {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(folder.iterdir())}
+
+          found = digests(builds[0])
+          assert found, "the build made no file"
+          for other in builds[1:]:
+              assert digests(other) == found, f"the builds differ: {found} != {digests(other)}"
+          Path("files").mkdir()
+          for name in found:
+              shutil.copy(builds[0] / name, Path("files") / name)
+          Path("files/SHA256SUMS").write_text("".join(f"{digest}  {name}\n" for name, digest in found.items()), encoding="utf-8")
+          manifest = {
+              "schema": "nexuswave-build/1", "repository": os.environ["GITHUB_REPOSITORY"], "version": os.environ["VERSION"], "commit": os.environ["GITHUB_SHA"],
+              "run_id": os.environ["GITHUB_RUN_ID"], "toolchain": os.environ["TOOLCHAIN"], "signed": False, "reproducible": os.environ["REPRODUCIBLE"] == "true",
+              "hardware_tested": False,
+              "files": [{"name": name, "sha256": digest, "bytes": os.path.getsize(Path("files") / name)} for name, digest in found.items()],
+          }
+          Path("files/build-manifest.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
+          PY
+          { echo "### NEXUSWAVE-MONITORING $VERSION (unsigned, not tried on real hardware)"; sed 's/^/- /' files/SHA256SUMS; } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Attest the provenance of the files
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: |
+            files/*
+
+      - name: Upload the build
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: package-monitoring-${{ needs.plan.outputs.version }}
+          path: files/*
+          if-no-files-found: error
+          retention-days: 30
+
+  verify:
+    name: Verify the artifact as a stranger would
+    needs: [plan, collect]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      attestations: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+      SIGNER: ${{ github.repository }}/.github/workflows/package-build.yml
+    steps:
+      - name: Download the build
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: package-monitoring-${{ needs.plan.outputs.version }}
+          path: build
+
+      - name: Check hashes and attestation
+        run: |
+          set -euo pipefail
+          cd build
+          sha256sum -c SHA256SUMS
+          for file in ./*; do
+            gh attestation verify "$file" --repo "$GITHUB_REPOSITORY" --signer-workflow "$SIGNER" --source-digest "$GITHUB_SHA" >/dev/null
+            echo "attestation ok: $file"
+          done
