@@ -31,13 +31,13 @@ GPL-3.0-or-later - see LICENSE
 
 ---
 
-**A che punto è:** la versione 0.0.1 è uno scheletro. Esiste una struttura minima con i suoi test; le funzioni descritte sotto sono previste. Nulla è stato provato su hardware reale.
+**A che punto è:** versione 0.0.1. Oltre allo scheletro ci sono i primi pezzi della catena audio, provati solo con test automatici e in simulazione; le altre funzioni descritte sotto sono previste. Nulla è stato provato su hardware reale.
 
 ## Panoramica
 
 NEXUSWAVE è una piattaforma modulare di nodi, sottosistemi e strumenti per generare, elaborare, distribuire, sorvegliare e controllare la radiodiffusione FM analogica. Lavora con MPX in banda base; non genera né amplifica RF.
 
-La libreria che il server usa per trasformare telemetria e rapporti di stato in allarmi e storico. Decide quando un allarme viene attivato, riconosciuto e cancellato.
+La libreria che il server usa per trasformare telemetria e rapporti di stato in allarmi e storico. Decide quando un allarme viene attivato, riconosciuto e cancellato. Ha anche regole di allarme sullo stato della catena audio, con un allarme per stadio attivato a partire da una gravità configurabile e un'isteresi facoltativa, e un file di configurazione per le regole, la gravità di ogni stato e la dimensione dello storico.
 
 ## Stato del progetto
 
@@ -45,8 +45,8 @@ La libreria che il server usa per trasformare telemetria e rapporti di stato in 
 
 | Area | Stato | Cosa significa |
 |---|---|---|
-| Software | 🟠 | Scheletro minimo; le funzioni previste non sono scritte. |
-| Test | 🟠 | I test coprono solo lo scheletro. |
+| Software | 🟠 | Scritto in parte: lo stato della catena audio è fatto e provato in simulazione; le altre funzioni previste non sono scritte. |
+| Test | 🟠 | Test automatici con dati sintetici e sostituti; nessun apparecchio reale, nessun broker reale e nessun browser. |
 | Hardware | 🔴 | Nulla è stato eseguito su hardware reale. |
 | Documentazione | 🟠 | Otto README e prime note; crescerà con il codice. |
 
