@@ -58,14 +58,27 @@ class ChainMonitor:
     def ingest_chain(self, message: dict[str, Any]) -> list[Event]:
         """One event per stage whose alarm changes; the node of the alarm is `<chain>/<node>`."""
         chain_id = message["chain_id"]
-        events = []
+        # All-or-nothing: validate every stage first, then apply; undo if applying fails anyway.
+        updates = []
         for stage in message["stages"]:
             status = stage["status"]
             if status not in self.config.severity:
                 raise ValueError(f"unknown status {status!r}")
-            event = self.engine.update(f"{chain_id}/{stage['node_id']}", CHAIN_METRIC, float(self.config.severity[status]))
-            if event:
-                events.append(event)
+            updates.append((f"{chain_id}/{stage['node_id']}", float(self.config.severity[status])))
+        saved_active = dict(self.engine.active)
+        saved_history = list(self.engine.history)
+        events = []
+        try:
+            for node, severity in updates:
+                event = self.engine.update(node, CHAIN_METRIC, severity)
+                if event:
+                    events.append(event)
+        except BaseException:
+            self.engine.active.clear()
+            self.engine.active.update(saved_active)
+            self.engine.history.clear()
+            self.engine.history.extend(saved_history)
+            raise
         return events
 
     def ingest_reading(self, node_id: str, metric: str, value: float) -> Event | None:
