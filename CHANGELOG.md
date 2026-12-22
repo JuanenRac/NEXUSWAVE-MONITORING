@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- Alarm rules accept `raise_after_s` and `clear_after_s`: a change of state happens only after the value has stayed there that long. The time of each reading is given by the caller; events carry it. None by default, so the behaviour of the shipped configuration is the same.
+- Alarm events can be kept in a file (`nexuswave_monitoring.store.EventStore`): one JSON object per line, limited by number and optionally by age, rewritten atomically; a line cut by a power loss is skipped and counted. Host tests only.
 - Screenshots in the eight READMEs, taken from the running software (`docs/screenshots/`); the captions say where the data comes from. The `Screenshots` workflow of NEXUSWAVE-DOCS takes them again.
 
 ## [0.0.2] - First release

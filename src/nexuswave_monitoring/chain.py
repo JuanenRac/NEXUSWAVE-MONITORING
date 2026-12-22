@@ -47,11 +47,20 @@ def _hysteresis(rule: dict[str, Any]) -> float:
     return value
 
 
+def _delay(rule: dict[str, Any], key: str) -> float:
+    """A delay is absent (none) or a finite number of seconds that is not negative."""
+    value = rule.get(key, 0.0)
+    if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value) or value < 0:
+        raise ValueError(f"rule {rule['metric']!r} has a {key} that is not a positive number of seconds: {value!r}")
+    return float(value)
+
+
 def parse_config(data: dict[str, Any]) -> Config:
     chain = data["chain"]
     severity = {str(name): int(value) for name, value in chain["status_severity"].items()}
     rules = [
-        Rule(item["metric"], _limit(item, "low"), _limit(item, "high"), _hysteresis(item))
+        Rule(item["metric"], _limit(item, "low"), _limit(item, "high"), _hysteresis(item),
+             _delay(item, "raise_after_s"), _delay(item, "clear_after_s"))
         for item in data["rules"]
     ]
     for rule in rules:
@@ -76,7 +85,7 @@ class ChainMonitor:
         rules = [*config.rules, Rule(CHAIN_METRIC, high=float(config.raise_above))]
         self.engine = AlarmEngine(rules, config.history_size)
 
-    def ingest_chain(self, message: dict[str, Any]) -> list[Event]:
+    def ingest_chain(self, message: dict[str, Any], now: float | None = None) -> list[Event]:
         """One event per stage whose alarm changes; the node of the alarm is `<chain>/<node>`."""
         chain_id = message["chain_id"]
         # All-or-nothing: validate every stage first, then apply; undo if applying fails anyway.
@@ -89,9 +98,10 @@ class ChainMonitor:
         saved_active = dict(self.engine.active)
         saved_history = list(self.engine.history)
         events = []
+        clock = () if now is None else (now,)
         try:
             for node, severity in updates:
-                event = self.engine.update(node, CHAIN_METRIC, severity)
+                event = self.engine.update(node, CHAIN_METRIC, severity, *clock)
                 if event:
                     events.append(event)
         except BaseException:
@@ -102,10 +112,10 @@ class ChainMonitor:
             raise
         return events
 
-    def ingest_reading(self, node_id: str, metric: str, value: float) -> Event | None:
+    def ingest_reading(self, node_id: str, metric: str, value: float, now: float | None = None) -> Event | None:
         if metric == CHAIN_METRIC:
             raise ValueError(f"metric {CHAIN_METRIC!r} is reserved")
-        return self.engine.update(node_id, metric, value)
+        return self.engine.update(node_id, metric, value, now)
 
     def active_alarms(self) -> list[tuple[str, str, bool]]:
         """(node, metric, acknowledged), sorted."""
