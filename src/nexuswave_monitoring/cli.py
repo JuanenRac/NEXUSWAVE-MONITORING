@@ -6,14 +6,23 @@ Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-
 from __future__ import annotations
 
 import argparse
+import math
 
 from nexuswave_monitoring.alarms import AlarmEngine, Rule
 
 
+def finite(text: str) -> float:
+    """A command line number: NaN and infinity are refused."""
+    value = float(text)
+    if not math.isfinite(value):
+        raise argparse.ArgumentTypeError(f"{text!r} is not a finite number")
+    return value
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="nexuswave-monitoring", description="Try an alarm rule with readings.")
-    parser.add_argument("--high", type=float, required=True)
-    parser.add_argument("values", type=float, nargs="+")
+    parser.add_argument("--high", type=finite, required=True)
+    parser.add_argument("values", type=finite, nargs="+")
     args = parser.parse_args(argv)
     engine = AlarmEngine([Rule("value", high=args.high)])
     for value in args.values:

@@ -8,6 +8,7 @@ Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-
 from __future__ import annotations
 
 import json
+import math
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -26,11 +27,31 @@ class Config:
     history_size: int
 
 
+def _limit(rule: dict[str, Any], key: str) -> float | None:
+    """A limit is absent or a finite number (not a boolean, not text)."""
+    value = rule.get(key)
+    if value is None:
+        return None
+    if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value):
+        raise ValueError(f"rule {rule['metric']!r} has a {key} limit that is not a finite number: {value!r}")
+    return value
+
+
+def _hysteresis(rule: dict[str, Any]) -> float:
+    value = rule.get("hysteresis", 0.0)
+    if isinstance(value, bool):
+        raise ValueError(f"rule {rule['metric']!r} has a hysteresis that is a boolean")
+    value = float(value)
+    if not math.isfinite(value):
+        raise ValueError(f"rule {rule['metric']!r} has a hysteresis that is not finite")
+    return value
+
+
 def parse_config(data: dict[str, Any]) -> Config:
     chain = data["chain"]
     severity = {str(name): int(value) for name, value in chain["status_severity"].items()}
     rules = [
-        Rule(item["metric"], item.get("low"), item.get("high"), float(item.get("hysteresis", 0.0)))
+        Rule(item["metric"], _limit(item, "low"), _limit(item, "high"), _hysteresis(item))
         for item in data["rules"]
     ]
     for rule in rules:
