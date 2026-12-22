@@ -14,9 +14,14 @@ class Rule:
     metric: str
     low: float | None = None
     high: float | None = None
+    hysteresis: float = 0.0
 
-    def breached(self, value: float) -> bool:
-        return (self.low is not None and value < self.low) or (self.high is not None and value > self.high)
+    def breached(self, value: float, active: bool = False) -> bool:
+        """Whether the value is out of limits; an active alarm needs `hysteresis` of margin to clear."""
+        margin = self.hysteresis if active else 0.0
+        return (self.low is not None and value < self.low + margin) or (
+            self.high is not None and value > self.high - margin
+        )
 
 
 @dataclass(frozen=True)
@@ -42,10 +47,11 @@ class AlarmEngine:
         if rule is None:
             return None
         key = (node_id, metric)
-        if rule.breached(value) and key not in self.active:
+        breached = rule.breached(value, key in self.active)
+        if breached and key not in self.active:
             self.active[key] = False
             return self._record(Event(node_id, metric, "raised", value))
-        if not rule.breached(value) and key in self.active:
+        if not breached and key in self.active:
             del self.active[key]
             return self._record(Event(node_id, metric, "cleared", value))
         return None

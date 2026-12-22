@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+- Alarm rules over the status of a signal chain: every stage of a `chain_status` message gets its own alarm, raised from a configurable severity.
+- Alarm rules accept a hysteresis, so an alarm clears only once the value is back inside the limits by a margin; the default is none and the previous behaviour is kept.
+- The rules, the severity of each status and the history size are read from the new `config/monitoring.json` file.
+- Tests of the chain rules, the hysteresis and the configuration, all deterministic and without hardware.
 - The project manifest states its level of evidence (`evidence`: `none`, nothing has been shown to work on a bench or in use) and whether the repository depends on hardware (`hardware_bound`: `false`).
 
 ### Changed

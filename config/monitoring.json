@@ -1,0 +1,12 @@
+{
+  "rules": [
+    {"metric": "temperature", "high": 60, "hysteresis": 3},
+    {"metric": "peak_level", "high": 1.0},
+    {"metric": "buffer_fill", "low": 0.2, "high": 0.9, "hysteresis": 0.05}
+  ],
+  "chain": {
+    "status_severity": {"ok": 0, "unknown": 1, "degraded": 2, "fault": 3},
+    "raise_above": 1,
+    "history_size": 1000
+  }
+}
