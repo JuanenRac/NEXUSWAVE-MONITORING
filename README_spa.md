@@ -37,7 +37,7 @@ GPL-3.0-or-later - see LICENSE
 
 NEXUSWAVE es una plataforma modular de nodos, subsistemas y herramientas para generar, procesar, distribuir, supervisar y controlar radiodifusión FM analógica. Trabaja con MPX en banda base; no genera ni amplifica RF.
 
-La biblioteca que usa el servidor para convertir la telemetría y los informes de salud en alarmas e históricos. Decide cuándo una alarma se activa, se reconoce y se borra. También tiene reglas de alarma sobre el estado de la cadena de audio, con una alarma por etapa que salta desde una gravedad configurable y una histéresis opcional, y un fichero de configuración para las reglas, la gravedad de cada estado y el tamaño del historial.
+Una biblioteca pensada para que el servidor convierta la telemetría y los informes de salud en alarmas e históricos; el servidor aún no está conectado a ella. Decide cuándo una alarma se activa, se reconoce y se borra. También tiene reglas de alarma sobre el estado de la cadena de audio, con una alarma por etapa que salta desde una gravedad configurable y una histéresis opcional, y un fichero de configuración para las reglas, la gravedad de cada estado y el tamaño del historial.
 
 ## Estado del proyecto
 
