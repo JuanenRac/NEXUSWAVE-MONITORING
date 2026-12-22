@@ -5,6 +5,7 @@ Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-
 
 from __future__ import annotations
 
+import math
 from collections import deque
 from dataclasses import dataclass
 
@@ -43,6 +44,8 @@ class AlarmEngine:
         return event
 
     def update(self, node_id: str, metric: str, value: float) -> Event | None:
+        if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value):
+            raise ValueError(f"reading of {metric!r} on {node_id!r} is not a finite number: {value!r}")
         rule = self.rules.get(metric)
         if rule is None:
             return None

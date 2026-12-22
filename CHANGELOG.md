@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+- `ingest_chain` is now all-or-nothing: every stage is validated before any alarm changes, and the alarm state and history are restored if applying fails, so a bad stage in the middle of a message no longer leaves a partial state. Host tests only; nothing verified on hardware.
+
+- A reading that is not a finite number (NaN, infinity, a boolean or another type) is now rejected with a `ValueError` instead of being compared against the limits: every comparison with NaN is false, so a NaN used to clear an active alarm. Host tests only; nothing verified on hardware.
+
 - Tests of limits and failures of the alarm engine and the configuration: exclusive limits and the exact hysteresis boundary, the life cycle after a clear, the bounded history, independence of nodes and metrics, malformed chain messages, and missing, mistyped or broken configuration files. Deterministic, without hardware.
 
 - README (eight languages) regenerated from the shared source: the overview now states the alarm rules over the chain status and their configuration file.
