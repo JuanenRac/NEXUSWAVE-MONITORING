@@ -39,6 +39,14 @@ NEXUSWAVE is a modular platform of nodes, subsystems and tools to generate, proc
 
 A library meant for the server to turn telemetry and health reports into alarms and history; the server is not connected to it yet. It decides when an alarm is raised, acknowledged and cleared. It also has alarm rules over the audio chain status, with one alarm per stage raised from a configurable severity and an optional hysteresis, and a configuration file for the rules, the severity of each status and the history size.
 
+## Screenshots
+
+<p align="center">
+  <img src="docs/screenshots/monitoring-alarm.png" alt="Real output of the command that tries an alarm rule, with made-up readings." width="100%">
+</p>
+
+<p align="center"><em>Real output of the command that tries an alarm rule, with made-up readings.</em></p>
+
 ## Project status
 
 🟢 Done and verified · 🟡 Works, with known limits · 🟠 Partly done or not verified yet · 🔴 Not done

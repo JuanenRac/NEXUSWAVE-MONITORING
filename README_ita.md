@@ -39,6 +39,14 @@ NEXUSWAVE è una piattaforma modulare di nodi, sottosistemi e strumenti per gene
 
 Una libreria pensata perché il server trasformi telemetria e rapporti di stato in allarmi e storico; il server non vi è ancora collegato. Decide quando un allarme viene attivato, riconosciuto e cancellato. Ha anche regole di allarme sullo stato della catena audio, con un allarme per stadio attivato a partire da una gravità configurabile e un'isteresi facoltativa, e un file di configurazione per le regole, la gravità di ogni stato e la dimensione dello storico.
 
+## Schermate
+
+<p align="center">
+  <img src="docs/screenshots/monitoring-alarm.png" alt="Output reale del comando che prova una regola di allarme, con letture inventate." width="100%">
+</p>
+
+<p align="center"><em>Output reale del comando che prova una regola di allarme, con letture inventate.</em></p>
+
 ## Stato del progetto
 
 🟢 Fatto e verificato · 🟡 Funziona con limiti noti · 🟠 Parziale o non verificato · 🔴 Non fatto

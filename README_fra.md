@@ -39,6 +39,14 @@ NEXUSWAVE est une plateforme modulaire de nœuds, de sous-systèmes et d'outils 
 
 Une bibliothèque prévue pour que le serveur transforme la télémétrie et les rapports de santé en alarmes et en historique ; le serveur n'y est pas encore relié. Elle décide quand une alarme est levée, acquittée et effacée. Il propose aussi des règles d'alarme sur l'état de la chaîne audio, avec une alarme par étage déclenchée à partir d'une gravité configurable et une hystérésis facultative, ainsi qu'un fichier de configuration pour les règles, la gravité de chaque état et la taille de l'historique.
 
+## Captures d'écran
+
+<p align="center">
+  <img src="docs/screenshots/monitoring-alarm.png" alt="Sortie réelle de la commande qui essaie une règle d'alarme, avec des mesures inventées." width="100%">
+</p>
+
+<p align="center"><em>Sortie réelle de la commande qui essaie une règle d'alarme, avec des mesures inventées.</em></p>
+
 ## État du projet
 
 🟢 Fait et vérifié · 🟡 Fonctionne avec des limites connues · 🟠 Partiel ou non vérifié · 🔴 Pas fait
