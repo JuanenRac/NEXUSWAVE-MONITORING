@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- README (eight languages) and `docs/`: the server does not use this library yet, and it is the alarm engine that keeps the history. The repository structure figure lists the folders the repository has now.
 - The configuration is now read strictly: a limit must be a finite number (NaN, infinity, a boolean or text are refused with a `ValueError` instead of silently disabling the rule or failing later), and a hysteresis must be finite and not a boolean (a NaN hysteresis used to make an active alarm clear at once). The command line refuses NaN and infinity as limit or reading with a usage error instead of a traceback. Tests cover the command line and `python -m`, which were not exercised before. Host tests only; nothing verified on hardware.
 
 - `ingest_chain` is now all-or-nothing: every stage is validated before any alarm changes, and the alarm state and history are restored if applying fails, so a bad stage in the middle of a message no longer leaves a partial state. Host tests only; nothing verified on hardware.

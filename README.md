@@ -37,7 +37,7 @@ GPL-3.0-or-later - see LICENSE
 
 NEXUSWAVE is a modular platform of nodes, subsystems and tools to generate, process, distribute, monitor and control analog FM broadcast. It works with MPX baseband; it does not generate or amplify RF.
 
-The library that the server uses to turn telemetry and health reports into alarms and history. It decides when an alarm is raised, acknowledged and cleared. It also has alarm rules over the audio chain status, with one alarm per stage raised from a configurable severity and an optional hysteresis, and a configuration file for the rules, the severity of each status and the history size.
+A library meant for the server to turn telemetry and health reports into alarms and history; the server is not connected to it yet. It decides when an alarm is raised, acknowledged and cleared. It also has alarm rules over the audio chain status, with one alarm per stage raised from a configurable severity and an optional hysteresis, and a configuration file for the rules, the severity of each status and the history size.
 
 ## Project status
 

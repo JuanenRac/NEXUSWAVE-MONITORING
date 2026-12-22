@@ -37,7 +37,7 @@ GPL-3.0-or-later - see LICENSE
 
 NEXUSWAVE ist eine modulare Plattform aus Knoten, Teilsystemen und Werkzeugen, um analogen UKW-Rundfunk zu erzeugen, zu verarbeiten, zu verteilen, zu überwachen und zu steuern. Sie arbeitet mit MPX im Basisband; sie erzeugt und verstärkt kein HF-Signal.
 
-Die Bibliothek, mit der der Server Telemetrie und Zustandsberichte in Alarme und Verlauf umwandelt. Sie entscheidet, wann ein Alarm ausgelöst, quittiert und gelöscht wird. Außerdem gibt es Alarmregeln über den Zustand der Audiokette, mit einem Alarm je Stufe, der ab einer einstellbaren Schwere ausgelöst wird, und einer optionalen Hysterese, sowie eine Konfigurationsdatei für die Regeln, die Schwere jedes Zustands und die Größe des Verlaufs.
+Eine Bibliothek, mit der der Server Telemetrie und Zustandsberichte in Alarme und Verlauf umwandeln soll; der Server ist noch nicht an sie angebunden. Sie entscheidet, wann ein Alarm ausgelöst, quittiert und gelöscht wird. Außerdem gibt es Alarmregeln über den Zustand der Audiokette, mit einem Alarm je Stufe, der ab einer einstellbaren Schwere ausgelöst wird, und einer optionalen Hysterese, sowie eine Konfigurationsdatei für die Regeln, die Schwere jedes Zustands und die Größe des Verlaufs.
 
 ## Projektstatus
 
