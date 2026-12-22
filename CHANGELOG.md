@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- Tests of limits and failures of the alarm engine and the configuration: exclusive limits and the exact hysteresis boundary, the life cycle after a clear, the bounded history, independence of nodes and metrics, malformed chain messages, and missing, mistyped or broken configuration files. Deterministic, without hardware.
+
 - README (eight languages) regenerated from the shared source: the overview now states the alarm rules over the chain status and their configuration file.
 - Alarm rules over the status of a signal chain: every stage of a `chain_status` message gets its own alarm, raised from a configurable severity.
 - Alarm rules accept a hysteresis, so an alarm clears only once the value is back inside the limits by a margin; the default is none and the previous behaviour is kept.
