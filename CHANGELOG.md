@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- Manual build workflow (`.github/workflows/package-build.yml`): the Python wheel, with `SHA256SUMS`, a build manifest and a build-provenance attestation. It signs and publishes nothing.
+
 - README (eight languages) and `docs/`: the server does not use this library yet, and it is the alarm engine that keeps the history. The repository structure figure lists the folders the repository has now.
 - The configuration is now read strictly: a limit must be a finite number (NaN, infinity, a boolean or text are refused with a `ValueError` instead of silently disabling the rule or failing later), and a hysteresis must be finite and not a boolean (a NaN hysteresis used to make an active alarm clear at once). The command line refuses NaN and infinity as limit or reading with a usage error instead of a traceback. Tests cover the command line and `python -m`, which were not exercised before. Host tests only; nothing verified on hardware.
 
