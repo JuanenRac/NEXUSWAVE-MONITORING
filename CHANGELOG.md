@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- README (eight languages) regenerated from the shared source: the overview now states the alarm rules over the chain status and their configuration file.
 - Alarm rules over the status of a signal chain: every stage of a `chain_status` message gets its own alarm, raised from a configurable severity.
 - Alarm rules accept a hysteresis, so an alarm clears only once the value is back inside the limits by a margin; the default is none and the previous behaviour is kept.
 - The rules, the severity of each status and the history size are read from the new `config/monitoring.json` file.
