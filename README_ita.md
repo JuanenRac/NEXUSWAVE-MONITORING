@@ -37,7 +37,7 @@ GPL-3.0-or-later - see LICENSE
 
 NEXUSWAVE è una piattaforma modulare di nodi, sottosistemi e strumenti per generare, elaborare, distribuire, sorvegliare e controllare la radiodiffusione FM analogica. Lavora con MPX in banda base; non genera né amplifica RF.
 
-Una libreria pensata perché il server trasformi telemetria e rapporti di stato in allarmi e storico; il server non vi è ancora collegato. Decide quando un allarme viene attivato, riconosciuto e cancellato. Ha anche regole di allarme sullo stato della catena audio, con un allarme per stadio attivato a partire da una gravità configurabile e un'isteresi facoltativa, e un file di configurazione per le regole, la gravità di ogni stato e la dimensione dello storico.
+Una libreria e un servizio che trasformano la telemetria dei nodi in allarmi e storico e inviano gli allarmi al server. Decide quando un allarme viene attivato, riconosciuto e cancellato. Ha anche regole di allarme sullo stato della catena audio, con un allarme per stadio attivato a partire da una gravità configurabile e un'isteresi facoltativa, e un file di configurazione per le regole, la gravità di ogni stato e la dimensione dello storico. Un servizio (serve) legge la telemetria dei nodi e, su richiesta, la catena audio del server, e invia a NEXUSWAVE-SERVER allarmi di silenzio, livello, deviazione di frequenza, pilota stereo, iniezione RDS, temperatura, buffer, perdita di pacchetti, deriva del clock e mancanza di dati; un rapporto riporta l'intervallo di ogni lettura. Provato solo con letture simulate.
 
 ## Schermate
 

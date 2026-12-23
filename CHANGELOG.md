@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- README (eight languages): describe the service that raises alarms from the telemetry of the nodes and sends them to the server.
 - Service (`serve`): reads the telemetry of the nodes (and optionally the audio chain of the server), raises alarms for silence, level, frequency deviation, stereo pilot, RDS injection, temperature, buffer, packet loss, clock drift and lost data, and sends them to NEXUSWAVE-SERVER as `node.alarm.event` messages. Limits in `config/service.json`.
 - Reports (`report`, and `serve --report`): range of every reading and time each alarm was active. Simulated readings only.
 - Fixed: a mistyped setting name in the configuration was ignored in silence, a second rule for the same metric replaced the first, severities and `raise_above` accepted booleans and cut fractions down, and `history_size` accepted 0 (no event was kept). All are refused with a `ValueError`.
