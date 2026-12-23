@@ -55,9 +55,39 @@ def _delay(rule: dict[str, Any], key: str) -> float:
     return float(value)
 
 
+RULE_KEYS = {"metric", "low", "high", "hysteresis", "raise_after_s", "clear_after_s"}
+
+
+def _whole(value: Any, what: str, minimum: int) -> int:
+    # Text of digits and whole floats are converted, as before; booleans and fractions are not numbers of this kind.
+    if isinstance(value, str) and value.isascii() and value.isdigit():
+        value = int(value)
+    elif isinstance(value, float) and value.is_integer():
+        value = int(value)
+    if isinstance(value, bool) or not isinstance(value, int) or value < minimum:
+        raise ValueError(f"{what} must be a whole number from {minimum}: {value!r}")
+    return value
+
+
+def _known(data: Any, keys: set[str], what: str) -> None:
+    if not isinstance(data, dict):
+        raise ValueError(f"{what} must be a JSON object")
+    unknown = sorted(set(data) - keys)
+    if unknown:
+        raise ValueError(f"unknown setting in {what}: " + ", ".join(unknown))
+
+
 def parse_config(data: dict[str, Any]) -> Config:
+    _known(data, {"rules", "chain"}, "the configuration")
     chain = data["chain"]
-    severity = {str(name): int(value) for name, value in chain["status_severity"].items()}
+    _known(chain, {"status_severity", "raise_above", "history_size"}, "chain")
+    for item in data["rules"]:
+        _known(item, RULE_KEYS, "a rule")
+    metrics = [item["metric"] for item in data["rules"]]
+    repeated = sorted({metric for metric in metrics if metrics.count(metric) > 1})
+    if repeated:
+        raise ValueError("more than one rule for: " + ", ".join(repeated))  # the last one used to win in silence
+    severity = {str(name): _whole(value, f"severity of {name!r}", 0) for name, value in chain["status_severity"].items()}
     rules = [
         Rule(item["metric"], _limit(item, "low"), _limit(item, "high"), _hysteresis(item),
              _delay(item, "raise_after_s"), _delay(item, "clear_after_s"))
@@ -70,7 +100,8 @@ def parse_config(data: dict[str, Any]) -> Config:
             raise ValueError(f"rule {rule.metric!r} has a negative hysteresis")
         if rule.metric == CHAIN_METRIC:
             raise ValueError(f"metric {CHAIN_METRIC!r} is reserved")
-    return Config(rules, severity, int(chain["raise_above"]), int(chain.get("history_size", 1000)))
+    raise_above = _whole(chain["raise_above"], "raise_above", 0)
+    return Config(rules, severity, raise_above, _whole(chain.get("history_size", 1000), "history_size", 1))
 
 
 def load_config(path: Path = CONFIG_FILE) -> Config:
