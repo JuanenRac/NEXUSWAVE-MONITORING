@@ -1,0 +1,18 @@
+{
+  "limits": [
+    {"code": "level_silence", "metric": "level_dbfs", "below": -50, "severity": "critical", "hysteresis": 3, "raise_after_s": 10, "clear_after_s": 2},
+    {"code": "level_high", "metric": "level_dbfs", "above": -0.5, "severity": "warning", "hysteresis": 1, "raise_after_s": 1, "clear_after_s": 5},
+    {"code": "deviation_high", "metric": "deviation_khz", "above": 75, "severity": "critical", "hysteresis": 1, "raise_after_s": 1, "clear_after_s": 5},
+    {"code": "pilot_low", "metric": "pilot_percent", "below": 8, "severity": "warning", "hysteresis": 0.2, "raise_after_s": 2, "clear_after_s": 5},
+    {"code": "pilot_high", "metric": "pilot_percent", "above": 10, "severity": "warning", "hysteresis": 0.2, "raise_after_s": 2, "clear_after_s": 5},
+    {"code": "rds_low", "metric": "rds_percent", "below": 1, "severity": "warning", "hysteresis": 0.1, "raise_after_s": 5, "clear_after_s": 5},
+    {"code": "rds_high", "metric": "rds_percent", "above": 4, "severity": "warning", "hysteresis": 0.1, "raise_after_s": 5, "clear_after_s": 5},
+    {"code": "temperature_high", "metric": "temperature", "above": 60, "severity": "warning", "hysteresis": 3},
+    {"code": "buffer_low", "metric": "buffer_fill", "below": 0.2, "severity": "warning", "hysteresis": 0.05},
+    {"code": "buffer_high", "metric": "buffer_fill", "above": 0.9, "severity": "warning", "hysteresis": 0.05},
+    {"code": "rtp_loss_high", "metric": "rtp_loss_percent", "above": 1, "severity": "warning", "hysteresis": 0.5, "raise_after_s": 5, "clear_after_s": 10},
+    {"code": "clock_drift_high", "metric": "clock_drift_ppm", "above": 50, "severity": "warning", "hysteresis": 5, "raise_after_s": 10, "clear_after_s": 10}
+  ],
+  "telemetry_lost_after_s": 10,
+  "resend_after_s": 30
+}

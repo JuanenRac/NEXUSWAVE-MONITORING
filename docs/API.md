@@ -1,6 +1,6 @@
 # Programming interface
 
-The package offers no HTTP interface.
+The package offers no HTTP interface; its service is a client of the one of NEXUSWAVE-SERVER ([SERVICE.md](SERVICE.md)).
 
 ## `nexuswave_monitoring.chain`
 

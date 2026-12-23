@@ -22,4 +22,16 @@ A list, one rule per metric.
 | `raise_above` | required | a stage whose severity is above this raises; whole number from 0 |
 | `history_size` | 1000 | events kept in memory; whole number from 1 |
 
-The package reads no environment variable.
+## Service: `config/service.json`
+
+Read by `serve` and `report`, as strictly as the file above.
+
+| Setting | Meaning |
+|---|---|
+| `limits` | a list, one alarm code each: `code`, `metric`, `severity` (`info`, `warning`, `critical`), exactly one of `below` and `above`, and optionally `hysteresis`, `raise_after_s` and `clear_after_s` |
+| `telemetry_lost_after_s` | a node that sends nothing for longer than this raises `telemetry_lost` |
+| `resend_after_s` | the active alarms are sent again this often, so that a server that lost them has them again |
+
+The shipped limits (silence below -50 dBFS for 10 s, deviation above 75 kHz, pilot outside 8 to 10 % and the others in the file) are starting values for the simulation; none has been compared with an instrument. `clock_drift_ppm` is taken without its sign.
+
+`serve` reads two environment variables: `NEXUSWAVE_INGEST_TOKEN`, required unless `--dry-run`, and `NEXUSWAVE_READ_TOKEN`, when the server asks for one.

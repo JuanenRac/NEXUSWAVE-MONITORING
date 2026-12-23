@@ -1,0 +1,557 @@
+{
+ "chain_degraded": {
+  "severity": "warning",
+  "text": {
+   "en": {
+    "title": "Signal chain stage degraded",
+    "action": "Check the stage that reports it."
+   },
+   "es": {
+    "title": "Etapa de la cadena degradada",
+    "action": "Revise la etapa que lo indica."
+   },
+   "de": {
+    "title": "Stufe der Signalkette eingeschränkt",
+    "action": "Prüfen Sie die meldende Stufe."
+   },
+   "fr": {
+    "title": "Étage de la chaîne dégradé",
+    "action": "Vérifiez l'étage concerné."
+   },
+   "it": {
+    "title": "Stadio della catena degradato",
+    "action": "Controllare lo stadio che lo segnala."
+   },
+   "ja": {
+    "title": "信号チェーンの段が劣化",
+    "action": "報告している段を確認してください。"
+   },
+   "zh": {
+    "title": "信号链某级性能下降",
+    "action": "请检查报告该状态的环节。"
+   },
+   "pt": {
+    "title": "Andar da cadeia degradado",
+    "action": "Verifique o andar que o indica."
+   }
+  }
+ },
+ "chain_fault": {
+  "severity": "critical",
+  "text": {
+   "en": {
+    "title": "Signal chain stage failed",
+    "action": "Check the stage and switch to the reserve if there is one."
+   },
+   "es": {
+    "title": "Fallo en una etapa de la cadena",
+    "action": "Revise la etapa y pase a la reserva si la hay."
+   },
+   "de": {
+    "title": "Ausfall einer Stufe der Signalkette",
+    "action": "Stufe prüfen und, falls vorhanden, auf die Reserve umschalten."
+   },
+   "fr": {
+    "title": "Panne d'un étage de la chaîne",
+    "action": "Vérifiez l'étage et basculez sur la réserve s'il y en a une."
+   },
+   "it": {
+    "title": "Guasto di uno stadio della catena",
+    "action": "Controllare lo stadio e passare alla riserva, se presente."
+   },
+   "ja": {
+    "title": "信号チェーンの段が故障",
+    "action": "段を確認し、予備があれば切り替えてください。"
+   },
+   "zh": {
+    "title": "信号链某级故障",
+    "action": "请检查该环节，如有备用设备请切换。"
+   },
+   "pt": {
+    "title": "Falha num andar da cadeia",
+    "action": "Verifique o andar e mude para a reserva, se existir."
+   }
+  }
+ },
+ "level_silence": {
+  "severity": "critical",
+  "text": {
+   "en": {
+    "title": "Silence on the audio",
+    "action": "Check the audio source and the link to the node."
+   },
+   "es": {
+    "title": "Silencio en el audio",
+    "action": "Compruebe la fuente de audio y el enlace con el nodo."
+   },
+   "de": {
+    "title": "Stille im Audiosignal",
+    "action": "Audioquelle und Verbindung zum Knoten prüfen."
+   },
+   "fr": {
+    "title": "Silence sur l'audio",
+    "action": "Vérifiez la source audio et la liaison avec le nœud."
+   },
+   "it": {
+    "title": "Silenzio sull'audio",
+    "action": "Controllare la sorgente audio e il collegamento al nodo."
+   },
+   "ja": {
+    "title": "音声が無音",
+    "action": "音源とノードへの接続を確認してください。"
+   },
+   "zh": {
+    "title": "音频静音",
+    "action": "请检查音源及与节点的链路。"
+   },
+   "pt": {
+    "title": "Silêncio no áudio",
+    "action": "Verifique a fonte de áudio e a ligação ao nó."
+   }
+  }
+ },
+ "level_high": {
+  "severity": "warning",
+  "text": {
+   "en": {
+    "title": "Audio level too high",
+    "action": "Lower the input gain or check the limiter."
+   },
+   "es": {
+    "title": "Nivel de audio demasiado alto",
+    "action": "Baje la ganancia de entrada o revise el limitador."
+   },
+   "de": {
+    "title": "Audiopegel zu hoch",
+    "action": "Eingangsverstärkung senken oder den Limiter prüfen."
+   },
+   "fr": {
+    "title": "Niveau audio trop élevé",
+    "action": "Baissez le gain d'entrée ou vérifiez le limiteur."
+   },
+   "it": {
+    "title": "Livello audio troppo alto",
+    "action": "Ridurre il guadagno d'ingresso o controllare il limitatore."
+   },
+   "ja": {
+    "title": "音声レベルが高すぎます",
+    "action": "入力ゲインを下げるか、リミッターを確認してください。"
+   },
+   "zh": {
+    "title": "音频电平过高",
+    "action": "请降低输入增益或检查限幅器。"
+   },
+   "pt": {
+    "title": "Nível de áudio demasiado alto",
+    "action": "Baixe o ganho de entrada ou verifique o limitador."
+   }
+  }
+ },
+ "deviation_high": {
+  "severity": "critical",
+  "text": {
+   "en": {
+    "title": "Frequency deviation over the limit",
+    "action": "Reduce the modulation level and check the limiter."
+   },
+   "es": {
+    "title": "Desviación de frecuencia por encima del límite",
+    "action": "Reduzca el nivel de modulación y revise el limitador."
+   },
+   "de": {
+    "title": "Frequenzhub über dem Grenzwert",
+    "action": "Modulationspegel verringern und den Limiter prüfen."
+   },
+   "fr": {
+    "title": "Excursion de fréquence au-delà de la limite",
+    "action": "Réduisez le niveau de modulation et vérifiez le limiteur."
+   },
+   "it": {
+    "title": "Deviazione di frequenza oltre il limite",
+    "action": "Ridurre il livello di modulazione e controllare il limitatore."
+   },
+   "ja": {
+    "title": "周波数偏移が上限超過",
+    "action": "変調レベルを下げ、リミッターを確認してください。"
+   },
+   "zh": {
+    "title": "频偏超过限值",
+    "action": "请降低调制电平并检查限幅器。"
+   },
+   "pt": {
+    "title": "Desvio de frequência acima do limite",
+    "action": "Reduza o nível de modulação e verifique o limitador."
+   }
+  }
+ },
+ "pilot_low": {
+  "severity": "warning",
+  "text": {
+   "en": {
+    "title": "Stereo pilot too low",
+    "action": "Check the stereo coder and the injection setting."
+   },
+   "es": {
+    "title": "Piloto estéreo demasiado bajo",
+    "action": "Revise el codificador estéreo y el ajuste de inyección."
+   },
+   "de": {
+    "title": "Stereo-Pilotton zu niedrig",
+    "action": "Stereocoder und Einstellung der Einspeisung prüfen."
+   },
+   "fr": {
+    "title": "Pilote stéréo trop faible",
+    "action": "Vérifiez le codeur stéréo et le réglage d'injection."
+   },
+   "it": {
+    "title": "Pilota stereo troppo basso",
+    "action": "Controllare il codificatore stereo e la regolazione di iniezione."
+   },
+   "ja": {
+    "title": "ステレオパイロットが低すぎます",
+    "action": "ステレオエンコーダーと注入量の設定を確認してください。"
+   },
+   "zh": {
+    "title": "立体声导频过低",
+    "action": "请检查立体声编码器和注入量设置。"
+   },
+   "pt": {
+    "title": "Piloto estéreo demasiado baixo",
+    "action": "Verifique o codificador estéreo e o ajuste de injeção."
+   }
+  }
+ },
+ "pilot_high": {
+  "severity": "warning",
+  "text": {
+   "en": {
+    "title": "Stereo pilot too high",
+    "action": "Lower the pilot injection of the stereo coder."
+   },
+   "es": {
+    "title": "Piloto estéreo demasiado alto",
+    "action": "Baje la inyección de piloto del codificador estéreo."
+   },
+   "de": {
+    "title": "Stereo-Pilotton zu hoch",
+    "action": "Pilot-Einspeisung des Stereocoders verringern."
+   },
+   "fr": {
+    "title": "Pilote stéréo trop fort",
+    "action": "Baissez l'injection du pilote du codeur stéréo."
+   },
+   "it": {
+    "title": "Pilota stereo troppo alto",
+    "action": "Ridurre l'iniezione del pilota nel codificatore stereo."
+   },
+   "ja": {
+    "title": "ステレオパイロットが高すぎます",
+    "action": "ステレオエンコーダーのパイロット注入量を下げてください。"
+   },
+   "zh": {
+    "title": "立体声导频过高",
+    "action": "请降低立体声编码器的导频注入量。"
+   },
+   "pt": {
+    "title": "Piloto estéreo demasiado alto",
+    "action": "Baixe a injeção do piloto no codificador estéreo."
+   }
+  }
+ },
+ "rds_low": {
+  "severity": "warning",
+  "text": {
+   "en": {
+    "title": "RDS injection too low",
+    "action": "Check the RDS generator and its level."
+   },
+   "es": {
+    "title": "Inyección RDS demasiado baja",
+    "action": "Revise el generador RDS y su nivel."
+   },
+   "de": {
+    "title": "RDS-Einspeisung zu niedrig",
+    "action": "RDS-Generator und dessen Pegel prüfen."
+   },
+   "fr": {
+    "title": "Injection RDS trop faible",
+    "action": "Vérifiez le générateur RDS et son niveau."
+   },
+   "it": {
+    "title": "Iniezione RDS troppo bassa",
+    "action": "Controllare il generatore RDS e il suo livello."
+   },
+   "ja": {
+    "title": "RDS注入レベルが低すぎます",
+    "action": "RDS生成器とそのレベルを確認してください。"
+   },
+   "zh": {
+    "title": "RDS 注入量过低",
+    "action": "请检查 RDS 发生器及其电平。"
+   },
+   "pt": {
+    "title": "Injeção RDS demasiado baixa",
+    "action": "Verifique o gerador RDS e o respetivo nível."
+   }
+  }
+ },
+ "rds_high": {
+  "severity": "warning",
+  "text": {
+   "en": {
+    "title": "RDS injection too high",
+    "action": "Lower the RDS injection."
+   },
+   "es": {
+    "title": "Inyección RDS demasiado alta",
+    "action": "Baje la inyección RDS."
+   },
+   "de": {
+    "title": "RDS-Einspeisung zu hoch",
+    "action": "RDS-Einspeisung verringern."
+   },
+   "fr": {
+    "title": "Injection RDS trop forte",
+    "action": "Baissez l'injection RDS."
+   },
+   "it": {
+    "title": "Iniezione RDS troppo alta",
+    "action": "Ridurre l'iniezione RDS."
+   },
+   "ja": {
+    "title": "RDS注入レベルが高すぎます",
+    "action": "RDSの注入量を下げてください。"
+   },
+   "zh": {
+    "title": "RDS 注入量过高",
+    "action": "请降低 RDS 注入量。"
+   },
+   "pt": {
+    "title": "Injeção RDS demasiado alta",
+    "action": "Baixe a injeção RDS."
+   }
+  }
+ },
+ "temperature_high": {
+  "severity": "warning",
+  "text": {
+   "en": {
+    "title": "Temperature too high",
+    "action": "Check the ventilation of the equipment."
+   },
+   "es": {
+    "title": "Temperatura demasiado alta",
+    "action": "Revise la ventilación del equipo."
+   },
+   "de": {
+    "title": "Temperatur zu hoch",
+    "action": "Belüftung des Geräts prüfen."
+   },
+   "fr": {
+    "title": "Température trop élevée",
+    "action": "Vérifiez la ventilation de l'équipement."
+   },
+   "it": {
+    "title": "Temperatura troppo alta",
+    "action": "Controllare la ventilazione dell'apparato."
+   },
+   "ja": {
+    "title": "温度が高すぎます",
+    "action": "機器の換気を確認してください。"
+   },
+   "zh": {
+    "title": "温度过高",
+    "action": "请检查设备通风。"
+   },
+   "pt": {
+    "title": "Temperatura demasiado alta",
+    "action": "Verifique a ventilação do equipamento."
+   }
+  }
+ },
+ "buffer_low": {
+  "severity": "warning",
+  "text": {
+   "en": {
+    "title": "Audio buffer almost empty",
+    "action": "Check the network link to the source."
+   },
+   "es": {
+    "title": "Búfer de audio casi vacío",
+    "action": "Revise el enlace de red con la fuente."
+   },
+   "de": {
+    "title": "Audiopuffer fast leer",
+    "action": "Netzwerkverbindung zur Quelle prüfen."
+   },
+   "fr": {
+    "title": "Tampon audio presque vide",
+    "action": "Vérifiez la liaison réseau avec la source."
+   },
+   "it": {
+    "title": "Buffer audio quasi vuoto",
+    "action": "Controllare il collegamento di rete con la sorgente."
+   },
+   "ja": {
+    "title": "音声バッファがほぼ空",
+    "action": "音源とのネットワーク接続を確認してください。"
+   },
+   "zh": {
+    "title": "音频缓冲区即将耗尽",
+    "action": "请检查与音源的网络链路。"
+   },
+   "pt": {
+    "title": "Memória intermédia de áudio quase vazia",
+    "action": "Verifique a ligação de rede à fonte."
+   }
+  }
+ },
+ "buffer_high": {
+  "severity": "warning",
+  "text": {
+   "en": {
+    "title": "Audio buffer almost full",
+    "action": "Check the clocks of the source and of the output."
+   },
+   "es": {
+    "title": "Búfer de audio casi lleno",
+    "action": "Revise los relojes de la fuente y de la salida."
+   },
+   "de": {
+    "title": "Audiopuffer fast voll",
+    "action": "Takte von Quelle und Ausgang prüfen."
+   },
+   "fr": {
+    "title": "Tampon audio presque plein",
+    "action": "Vérifiez les horloges de la source et de la sortie."
+   },
+   "it": {
+    "title": "Buffer audio quasi pieno",
+    "action": "Controllare i clock della sorgente e dell'uscita."
+   },
+   "ja": {
+    "title": "音声バッファがほぼ満杯",
+    "action": "音源と出力のクロックを確認してください。"
+   },
+   "zh": {
+    "title": "音频缓冲区即将溢出",
+    "action": "请检查音源与输出的时钟。"
+   },
+   "pt": {
+    "title": "Memória intermédia de áudio quase cheia",
+    "action": "Verifique os relógios da fonte e da saída."
+   }
+  }
+ },
+ "rtp_loss_high": {
+  "severity": "warning",
+  "text": {
+   "en": {
+    "title": "Too many network packets lost",
+    "action": "Check the network between the source and the node."
+   },
+   "es": {
+    "title": "Demasiados paquetes de red perdidos",
+    "action": "Revise la red entre la fuente y el nodo."
+   },
+   "de": {
+    "title": "Zu viele verlorene Netzwerkpakete",
+    "action": "Netzwerk zwischen Quelle und Knoten prüfen."
+   },
+   "fr": {
+    "title": "Trop de paquets réseau perdus",
+    "action": "Vérifiez le réseau entre la source et le nœud."
+   },
+   "it": {
+    "title": "Troppi pacchetti di rete persi",
+    "action": "Controllare la rete tra la sorgente e il nodo."
+   },
+   "ja": {
+    "title": "ネットワークのパケット損失が多すぎます",
+    "action": "音源とノード間のネットワークを確認してください。"
+   },
+   "zh": {
+    "title": "网络丢包过多",
+    "action": "请检查音源与节点之间的网络。"
+   },
+   "pt": {
+    "title": "Demasiados pacotes de rede perdidos",
+    "action": "Verifique a rede entre a fonte e o nó."
+   }
+  }
+ },
+ "clock_drift_high": {
+  "severity": "warning",
+  "text": {
+   "en": {
+    "title": "Clock drift too large",
+    "action": "Check the time source of the node."
+   },
+   "es": {
+    "title": "Deriva de reloj demasiado grande",
+    "action": "Revise la fuente de sincronía del nodo."
+   },
+   "de": {
+    "title": "Taktabweichung zu groß",
+    "action": "Zeitquelle des Knotens prüfen."
+   },
+   "fr": {
+    "title": "Dérive d'horloge trop importante",
+    "action": "Vérifiez la source de synchronisation du nœud."
+   },
+   "it": {
+    "title": "Deriva del clock troppo ampia",
+    "action": "Controllare la sorgente di sincronismo del nodo."
+   },
+   "ja": {
+    "title": "クロックのずれが大きすぎます",
+    "action": "ノードの同期元を確認してください。"
+   },
+   "zh": {
+    "title": "时钟漂移过大",
+    "action": "请检查节点的同步源。"
+   },
+   "pt": {
+    "title": "Desvio de relógio demasiado grande",
+    "action": "Verifique a fonte de sincronismo do nó."
+   }
+  }
+ },
+ "telemetry_lost": {
+  "severity": "critical",
+  "text": {
+   "en": {
+    "title": "No data from the node",
+    "action": "Check the power and the network of the node."
+   },
+   "es": {
+    "title": "Sin datos del nodo",
+    "action": "Compruebe la alimentación y la red del nodo."
+   },
+   "de": {
+    "title": "Keine Daten vom Knoten",
+    "action": "Stromversorgung und Netzwerk des Knotens prüfen."
+   },
+   "fr": {
+    "title": "Aucune donnée du nœud",
+    "action": "Vérifiez l'alimentation et le réseau du nœud."
+   },
+   "it": {
+    "title": "Nessun dato dal nodo",
+    "action": "Controllare l'alimentazione e la rete del nodo."
+   },
+   "ja": {
+    "title": "ノードからのデータがありません",
+    "action": "ノードの電源とネットワークを確認してください。"
+   },
+   "zh": {
+    "title": "未收到节点数据",
+    "action": "请检查节点的供电和网络。"
+   },
+   "pt": {
+    "title": "Sem dados do nó",
+    "action": "Verifique a alimentação e a rede do nó."
+   }
+  }
+ }
+}

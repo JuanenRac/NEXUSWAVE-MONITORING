@@ -1,0 +1,58 @@
+"""NEXUSWAVE-MONITORING - the calls to NEXUSWAVE-SERVER, over its HTTP contract.
+
+Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
+"""
+
+from __future__ import annotations
+
+import json
+import urllib.error
+import urllib.request
+from typing import Any
+from urllib.parse import urlsplit
+
+TIMEOUT_S = 5.0
+
+
+class ServerLink:
+    def __init__(self, url: str, ingest_token: str | None, read_token: str | None = None) -> None:
+        if urlsplit(url).scheme not in ("http", "https"):
+            raise ValueError("the server address starts with http:// or https://")
+        self.url = url.rstrip("/")
+        self.ingest_token = ingest_token
+        self.read_token = read_token
+
+    def _call(self, path: str, token: str | None, body: dict[str, Any] | None = None) -> Any:
+        headers = {"authorization": f"Bearer {token}"} if token else {}
+        data = None
+        if body is not None:
+            headers["content-type"] = "application/json"
+            data = json.dumps(body).encode()
+        request = urllib.request.Request(self.url + path, data=data, headers=headers)
+        with urllib.request.urlopen(request, timeout=TIMEOUT_S) as response:  # the scheme was checked
+            return json.load(response)
+
+    def deliver(self, message: dict[str, Any]) -> bool | None:
+        """True: taken. False: refused for good (400). None: not delivered, to be tried again."""
+        try:
+            self._call("/api/v1/messages", self.ingest_token, message)
+        except urllib.error.HTTPError as error:
+            error.close()
+            return False if error.code == 400 else None
+        except (OSError, ValueError):
+            return None
+        return True
+
+    def alarms(self) -> list[Any]:
+        """The active alarms of the server; empty when it cannot be asked."""
+        try:
+            answer = self._call("/api/v1/alarms", self.read_token)
+        except (OSError, ValueError):
+            return []
+        return answer.get("active", []) if isinstance(answer, dict) else []
+
+    def chain(self) -> Any:
+        try:
+            return self._call("/api/v1/chain", self.read_token)
+        except (OSError, ValueError):
+            return None
