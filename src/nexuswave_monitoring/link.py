@@ -5,6 +5,7 @@ Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-
 
 from __future__ import annotations
 
+import http.client
 import json
 import urllib.error
 import urllib.request
@@ -39,7 +40,7 @@ class ServerLink:
         except urllib.error.HTTPError as error:
             error.close()
             return False if error.code == 400 else None
-        except (OSError, ValueError):
+        except (OSError, ValueError, http.client.HTTPException):
             return None
         return True
 
@@ -47,12 +48,12 @@ class ServerLink:
         """The active alarms of the server; empty when it cannot be asked."""
         try:
             answer = self._call("/api/v1/alarms", self.read_token)
-        except (OSError, ValueError):
+        except (OSError, ValueError, http.client.HTTPException):
             return []
         return answer.get("active", []) if isinstance(answer, dict) else []
 
     def chain(self) -> Any:
         try:
             return self._call("/api/v1/chain", self.read_token)
-        except (OSError, ValueError):
+        except (OSError, ValueError, http.client.HTTPException):
             return None

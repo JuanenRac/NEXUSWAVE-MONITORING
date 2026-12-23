@@ -31,7 +31,12 @@ ABSOLUTE = {"clock_drift_ppm"}  # the limit holds in both directions
 
 
 def _number(value: object) -> bool:
-    return isinstance(value, (int, float)) and not isinstance(value, bool) and math.isfinite(value)
+    if not isinstance(value, (int, float)) or isinstance(value, bool):
+        return False
+    try:
+        return math.isfinite(value)
+    except OverflowError:  # an integer too large for a float
+        return False
 
 
 @dataclass(frozen=True)
@@ -58,6 +63,8 @@ def parse_service_config(data: dict[str, Any]) -> ServiceConfig:
             raise ValueError(f"{key} must be a number of seconds above 0")
     limits: list[Limit] = []
     codes = {LOST_CODE}
+    if not isinstance(data["limits"], list) or not all(isinstance(item, dict) for item in data["limits"]):
+        raise ValueError("limits must be a list of objects")
     for item in data["limits"]:
         unknown = sorted(set(item) - LIMIT_KEYS)
         if unknown:

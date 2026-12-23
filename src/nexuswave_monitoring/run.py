@@ -51,7 +51,8 @@ def report(lines: Iterable[str], service: MonitorService) -> dict[str, Any]:
             continue
         message = parse_line(line)
         stamp = message.get("timestamp_ms") if isinstance(message, dict) else None
-        if not isinstance(stamp, int) or isinstance(stamp, bool) or stamp < 0:
+        # A larger stamp than this cannot be a time, and a much larger one does not fit a float.
+        if not isinstance(stamp, int) or isinstance(stamp, bool) or not 0 <= stamp < 2**63:
             service.rejected += 1
             continue
         service.tick(stamp / 1000)
@@ -74,10 +75,17 @@ def serve(args: argparse.Namespace, service: MonitorService, lines: Iterable[str
     store = None if args.events is None else EventStore(args.events)
     received: queue.Queue[str | None] = queue.Queue(maxsize=1000)
 
+    unreadable: list[str] = []
+
     def read() -> None:
-        for line in lines:
-            received.put(line)
-        received.put(None)
+        try:
+            for line in lines:
+                received.put(line)
+        except (OSError, ValueError) as error:
+            unreadable.append(str(error))
+            print(f"the input cannot be read: {error}", file=sys.stderr, flush=True)
+        finally:
+            received.put(None)
 
     threading.Thread(target=read, daemon=True).start()
     ended = False
@@ -110,7 +118,7 @@ def serve(args: argparse.Namespace, service: MonitorService, lines: Iterable[str
     if service.pending:
         print(f"{len(service.pending)} alarm messages were not delivered", file=sys.stderr)
         return 1
-    return 0
+    return 1 if unreadable else 0
 
 
 def main(argv: list[str]) -> int:
