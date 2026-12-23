@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.0.3] - Monitoring service and thresholds
+
 - Fixed: an answer of the server that was cut short or was not HTTP stopped the service with an error; it is now treated as a server that cannot be reached.
 - Fixed: a number too large for a float (a reading, a packet counter, a setting or the time of a recorded message) stopped the service or the report; it is now refused. A `limits` setting that is not a list of objects is refused with a `ValueError`.
 - Fixed: when the standard input could not be read, `serve` waited for ever; it now says so, ends and returns an error.
