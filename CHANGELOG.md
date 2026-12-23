@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- README (eight languages): the quick facts give the number of automated tests. The list of repositories includes NEXUSWAVE-IOS.
+
 ## [0.0.3] - Monitoring service and thresholds
 
 - Fixed: an answer of the server that was cut short or was not HTTP stopped the service with an error; it is now treated as a server that cannot be reached.
