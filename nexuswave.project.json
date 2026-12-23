@@ -2,7 +2,7 @@
   "schema_version": "1.0",
   "ecosystem": "NEXUSWAVE",
   "name": "NEXUSWAVE-MONITORING",
-  "version": "0.0.2",
+  "version": "0.0.3",
   "role": "Telemetry, health and alarm service used by the server",
   "stack": "Python 3",
   "technologies": [
@@ -14,7 +14,7 @@
   "hardware_bound": false,
   "family": "Core Services",
   "parent": null,
-  "native_version": "0.0.2",
+  "native_version": "0.0.3",
   "build": "python -m unittest discover -s tests",
   "notes": "Repository skeleton. Nothing has been tried on real hardware."
 }
