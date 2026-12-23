@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+- Fixed: an answer of the server that was cut short or was not HTTP stopped the service with an error; it is now treated as a server that cannot be reached.
+- Fixed: a number too large for a float (a reading, a packet counter, a setting or the time of a recorded message) stopped the service or the report; it is now refused. A `limits` setting that is not a list of objects is refused with a `ValueError`.
+- Fixed: when the standard input could not be read, `serve` waited for ever; it now says so, ends and returns an error.
+- Tests of those cases, with stand-in servers on the loopback.
 - README (eight languages): describe the service that raises alarms from the telemetry of the nodes and sends them to the server.
 - Service (`serve`): reads the telemetry of the nodes (and optionally the audio chain of the server), raises alarms for silence, level, frequency deviation, stereo pilot, RDS injection, temperature, buffer, packet loss, clock drift and lost data, and sends them to NEXUSWAVE-SERVER as `node.alarm.event` messages. Limits in `config/service.json`.
 - Reports (`report`, and `serve --report`): range of every reading and time each alarm was active. Simulated readings only.
