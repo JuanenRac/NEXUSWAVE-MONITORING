@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- Fixed: a mistyped setting name in the configuration was ignored in silence, a second rule for the same metric replaced the first, severities and `raise_above` accepted booleans and cut fractions down, and `history_size` accepted 0 (no event was kept). All are refused with a `ValueError`.
+- Documentation of architecture, installation, configuration, programming interface, security and tests (`docs/`), with a test that keeps it in step with the code.
 - Alarm rules accept `raise_after_s` and `clear_after_s`: a change of state happens only after the value has stayed there that long. The time of each reading is given by the caller; events carry it. None by default, so the behaviour of the shipped configuration is the same.
 - Alarm events can be kept in a file (`nexuswave_monitoring.store.EventStore`): one JSON object per line, limited by number and optionally by age, rewritten atomically; a line cut by a power loss is skipped and counted. Host tests only.
 - Screenshots in the eight READMEs, taken from the running software (`docs/screenshots/`); the captions say where the data comes from. The `Screenshots` workflow of NEXUSWAVE-DOCS takes them again.
