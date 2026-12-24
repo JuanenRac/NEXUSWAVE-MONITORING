@@ -76,7 +76,7 @@ def run(root: Path) -> None:
     if packages:
         _run([sys.executable, "-m", packages[0]], root)
         return
-    print(f"{root.name}: there is nothing to run yet in this skeleton.")
+    print(f"{root.name}: there is nothing to run in this repository yet.")
 
 
 def main(argv: list[str]) -> int:
