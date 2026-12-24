@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.0.4] - Monitoring service and thresholds
+
 - History of the readings and of the alarms (SQLite, standard library): points with lowest, mean and highest value for 24 hours as shipped (up to a year), and daily summaries and alarm history for 400 days. A history that cannot be opened or written does not stop the alarms.
 - Daily and monthly reports (UTC), as a page to print, CSV and JSON.
 - Web page of the service in eight languages, white, silver and blue: last readings, charts with limits, alarms, silences, reports and settings. Off as shipped, on the loopback; a token and HTTPS are needed outside this computer, and changes need the administrator token.
