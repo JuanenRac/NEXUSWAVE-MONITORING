@@ -6,6 +6,8 @@
 - Station tab of the web page: the power level of the timetable of the server, the live texts of the RDS, the changes because of silence and the broadcast log, read with the account of the person signed in. Each part can be switched off, in the settings (`readings`) and in the browser.
 - New optional settings of the web page: `sign_in`, `server`, `server_ca_file`, `server_allow_plaintext`, `session_grace_minutes` and `readings`. The page is still off as shipped.
 - Sign-in form of its own, the signed-in name and role in the header, and forms closed to whoever may not use them, in the eight languages.
+- README (eight languages): the sections on what the repository does today and the number of automated tests are up to date.
+- CI: a push starts the workflows only on `main`, so a pull request is no longer checked twice.
 
 ## [0.0.4] - Monitoring service and thresholds
 
