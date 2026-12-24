@@ -35,13 +35,13 @@ GPL-3.0-or-later - see LICENSE
 
 | | |
 |---|---|
-| Tests | 172 (`unittest`) |
+| Tests | 171 (`unittest`) |
 
 ## Überblick
 
 NEXUSWAVE ist eine modulare Plattform aus Knoten, Teilsystemen und Werkzeugen, um analogen UKW-Rundfunk zu erzeugen, zu verarbeiten, zu verteilen, zu überwachen und zu steuern. Sie arbeitet mit MPX im Basisband; sie erzeugt und verstärkt kein HF-Signal.
 
-Eine Bibliothek und ein Dienst, die aus der Telemetrie der Knoten Alarme und Verlauf erzeugen und die Alarme an den Server senden. Sie entscheidet, wann ein Alarm ausgelöst, quittiert und gelöscht wird. Außerdem gibt es Alarmregeln über den Zustand der Audiokette, mit einem Alarm je Stufe, der ab einer einstellbaren Schwere ausgelöst wird, und einer optionalen Hysterese, sowie eine Konfigurationsdatei für die Regeln, die Schwere jedes Zustands und die Größe des Verlaufs. Ein Dienst (serve) liest die Telemetrie der Knoten und auf Wunsch die Audiokette des Servers und sendet an NEXUSWAVE-SERVER Alarme zu Stille, Pegel, Frequenzhub, Stereopilot, RDS-Einspeisung, Temperatur, Puffer, Paketverlust, Taktabweichung und fehlenden Daten; ein Bericht nennt die Spanne jedes Messwerts. Nur mit simulierten Messwerten erprobt. Er kann auch die Messwerte lesen, die die Knoten über MQTT veröffentlichen, und prüft dabei Größe und Form jeder Nachricht (standardmäßig aus; noch veröffentlicht kein Knoten-Image Messwerte).
+Eine Bibliothek und ein Dienst, die aus der Telemetrie der Knoten Alarme und Verlauf erzeugen und die Alarme an den Server senden. Sie entscheidet, wann ein Alarm ausgelöst, quittiert und gelöscht wird. Außerdem gibt es Alarmregeln über den Zustand der Audiokette, mit einem Alarm je Stufe, der ab einer einstellbaren Schwere ausgelöst wird, und einer optionalen Hysterese, sowie eine Konfigurationsdatei für die Regeln, die Schwere jedes Zustands und die Größe des Verlaufs. Ein Dienst (serve) liest die Telemetrie der Knoten und auf Wunsch die Audiokette des Servers und sendet an NEXUSWAVE-SERVER Alarme zu Stille, Pegel, Frequenzhub, Stereopilot, RDS-Einspeisung, Temperatur, Puffer, Paketverlust, Taktabweichung und fehlenden Daten; ein Bericht nennt die Spanne jedes Messwerts. Nur mit simulierten Messwerten erprobt. Er kann auch die Messwerte lesen, die die Knoten über MQTT veröffentlichen, und prüft dabei Größe und Form jeder Nachricht (standardmäßig aus; ein Knoten kann sie veröffentlichen, ebenfalls standardmäßig aus, und noch keiner wurde auf einer Platine erprobt). Die Webseite, ab Werk aus, kann Personen mit ihrem Konto von NEXUSWAVE-SERVER anmelden und hat einen Stationsreiter, der Leistungspegel, laufende RDS-Texte, Wechsel wegen Stille und das Sendeprotokoll liest; das Aktualisierungsprogramm des Servers kann die Seite über HTTPS einschalten. Am PC und in einem Container erprobt, nicht auf der Platine.
 
 ## Bildschirmfotos
 

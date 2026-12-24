@@ -35,13 +35,13 @@ GPL-3.0-or-later - see LICENSE
 
 | | |
 |---|---|
-| Test | 172 (`unittest`) |
+| Test | 171 (`unittest`) |
 
 ## Panoramica
 
 NEXUSWAVE è una piattaforma modulare di nodi, sottosistemi e strumenti per generare, elaborare, distribuire, sorvegliare e controllare la radiodiffusione FM analogica. Lavora con MPX in banda base; non genera né amplifica RF.
 
-Una libreria e un servizio che trasformano la telemetria dei nodi in allarmi e storico e inviano gli allarmi al server. Decide quando un allarme viene attivato, riconosciuto e cancellato. Ha anche regole di allarme sullo stato della catena audio, con un allarme per stadio attivato a partire da una gravità configurabile e un'isteresi facoltativa, e un file di configurazione per le regole, la gravità di ogni stato e la dimensione dello storico. Un servizio (serve) legge la telemetria dei nodi e, su richiesta, la catena audio del server, e invia a NEXUSWAVE-SERVER allarmi di silenzio, livello, deviazione di frequenza, pilota stereo, iniezione RDS, temperatura, buffer, perdita di pacchetti, deriva del clock e mancanza di dati; un rapporto riporta l'intervallo di ogni lettura. Provato solo con letture simulate. Può anche leggere le letture che i nodi pubblicano via MQTT, controllando dimensione e forma di ogni messaggio (disattivato per impostazione predefinita; nessuna immagine di nodo pubblica ancora letture).
+Una libreria e un servizio che trasformano la telemetria dei nodi in allarmi e storico e inviano gli allarmi al server. Decide quando un allarme viene attivato, riconosciuto e cancellato. Ha anche regole di allarme sullo stato della catena audio, con un allarme per stadio attivato a partire da una gravità configurabile e un'isteresi facoltativa, e un file di configurazione per le regole, la gravità di ogni stato e la dimensione dello storico. Un servizio (serve) legge la telemetria dei nodi e, su richiesta, la catena audio del server, e invia a NEXUSWAVE-SERVER allarmi di silenzio, livello, deviazione di frequenza, pilota stereo, iniezione RDS, temperatura, buffer, perdita di pacchetti, deriva del clock e mancanza di dati; un rapporto riporta l'intervallo di ogni lettura. Provato solo con letture simulate. Può anche leggere le letture che i nodi pubblicano via MQTT, controllando dimensione e forma di ogni messaggio (disattivato per impostazione predefinita; un nodo può pubblicarle, anche questo disattivato per impostazione predefinita, e nessuno è stato provato su una scheda). La sua pagina web, spenta alla consegna, consente di accedere con l'account di NEXUSWAVE-SERVER e ha una scheda della stazione che legge il livello di potenza, i testi in diretta dell'RDS, i cambi per silenzio e il registro di emissione; l'aggiornatore del server può accendere la pagina su HTTPS. Provato su PC e in un container, non sulla scheda.
 
 ## Schermate
 

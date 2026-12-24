@@ -35,13 +35,13 @@ GPL-3.0-or-later - see LICENSE
 
 | | |
 |---|---|
-| Testes | 172 (`unittest`) |
+| Testes | 171 (`unittest`) |
 
 ## Resumo
 
 O NEXUSWAVE é uma plataforma modular de nós, subsistemas e ferramentas para gerar, processar, distribuir, supervisionar e controlar a radiodifusão FM analógica. Trabalha com MPX em banda base; não gera nem amplifica RF.
 
-Uma biblioteca e um serviço que transformam a telemetria dos nós em alarmes e histórico e enviam os alarmes ao servidor. Decide quando um alarme é ativado, reconhecido e eliminado. Tem ainda regras de alarme sobre o estado da cadeia de áudio, com um alarme por etapa disparado a partir de uma gravidade configurável e uma histerese opcional, e um ficheiro de configuração para as regras, a gravidade de cada estado e o tamanho do histórico. Um serviço (serve) lê a telemetria dos nós e, a pedido, a cadeia de áudio do servidor, e envia ao NEXUSWAVE-SERVER alarmes de silêncio, nível, desvio de frequência, piloto estéreo, injeção de RDS, temperatura, buffer, perda de pacotes, desvio do relógio e falta de dados; um relatório dá o intervalo de cada leitura. Experimentado apenas com leituras simuladas. Pode também ler as leituras que os nós publicam por MQTT, verificando o tamanho e a forma de cada mensagem (desligado por predefinição; nenhuma imagem de nó publica ainda leituras).
+Uma biblioteca e um serviço que transformam a telemetria dos nós em alarmes e histórico e enviam os alarmes ao servidor. Decide quando um alarme é ativado, reconhecido e eliminado. Tem ainda regras de alarme sobre o estado da cadeia de áudio, com um alarme por etapa disparado a partir de uma gravidade configurável e uma histerese opcional, e um ficheiro de configuração para as regras, a gravidade de cada estado e o tamanho do histórico. Um serviço (serve) lê a telemetria dos nós e, a pedido, a cadeia de áudio do servidor, e envia ao NEXUSWAVE-SERVER alarmes de silêncio, nível, desvio de frequência, piloto estéreo, injeção de RDS, temperatura, buffer, perda de pacotes, desvio do relógio e falta de dados; um relatório dá o intervalo de cada leitura. Experimentado apenas com leituras simuladas. Pode também ler as leituras que os nós publicam por MQTT, verificando o tamanho e a forma de cada mensagem (desligado por predefinição; um nó pode publicá-las, também desligado por predefinição, e nenhum foi experimentado numa placa). A sua página web, desligada de origem, permite entrar com a conta do NEXUSWAVE-SERVER e tem um separador da estação que lê o nível de potência, os textos em direto do RDS, as mudanças por silêncio e o registo de emissão; o atualizador do servidor pode ligar a página por HTTPS. Experimentado num PC e num contentor, não na placa.
 
 ## Capturas de ecrã
 

@@ -35,13 +35,13 @@ GPL-3.0-or-later - see LICENSE
 
 | | |
 |---|---|
-| Pruebas | 172 (`unittest`) |
+| Pruebas | 171 (`unittest`) |
 
 ## Resumen
 
 NEXUSWAVE es una plataforma modular de nodos, subsistemas y herramientas para generar, procesar, distribuir, supervisar y controlar radiodifusión FM analógica. Trabaja con MPX en banda base; no genera ni amplifica RF.
 
-Una biblioteca y un servicio que convierten la telemetría de los nodos en alarmas e históricos y envían las alarmas al servidor. Decide cuándo una alarma se activa, se reconoce y se borra. También tiene reglas de alarma sobre el estado de la cadena de audio, con una alarma por etapa que salta desde una gravedad configurable y una histéresis opcional, y un fichero de configuración para las reglas, la gravedad de cada estado y el tamaño del historial. Un servicio (serve) lee la telemetría de los nodos y, si se pide, la cadena de audio del servidor, y envía a NEXUSWAVE-SERVER alarmas de silencio, nivel, desviación de frecuencia, piloto estéreo, inyección de RDS, temperatura, búfer, pérdida de paquetes, deriva de reloj y falta de datos; un informe da el margen de cada lectura. Probado solo con lecturas simuladas. También puede leer las lecturas que los nodos publican por MQTT, comprobando el tamaño y la forma de cada mensaje (apagado por defecto; ninguna imagen de nodo publica lecturas todavía).
+Una biblioteca y un servicio que convierten la telemetría de los nodos en alarmas e históricos y envían las alarmas al servidor. Decide cuándo una alarma se activa, se reconoce y se borra. También tiene reglas de alarma sobre el estado de la cadena de audio, con una alarma por etapa que salta desde una gravedad configurable y una histéresis opcional, y un fichero de configuración para las reglas, la gravedad de cada estado y el tamaño del historial. Un servicio (serve) lee la telemetría de los nodos y, si se pide, la cadena de audio del servidor, y envía a NEXUSWAVE-SERVER alarmas de silencio, nivel, desviación de frecuencia, piloto estéreo, inyección de RDS, temperatura, búfer, pérdida de paquetes, deriva de reloj y falta de datos; un informe da el margen de cada lectura. Probado solo con lecturas simuladas. También puede leer las lecturas que los nodos publican por MQTT, comprobando el tamaño y la forma de cada mensaje (apagado por defecto; un nodo puede publicarlas, también apagado por defecto, y ninguno se ha probado en una placa). Su página web, apagada de fábrica, permite entrar con la cuenta de NEXUSWAVE-SERVER y tiene una pestaña de emisora que lee el nivel de potencia, los textos en directo del RDS, los cambios por silencio y el registro de emisión; el actualizador del servidor puede encender la página por HTTPS. Probado en un PC y en un contenedor, no en la placa.
 
 ## Capturas de pantalla
 

@@ -35,13 +35,13 @@ GPL-3.0-or-later - see LICENSE
 
 | | |
 |---|---|
-| Tests | 172 (`unittest`) |
+| Tests | 171 (`unittest`) |
 
 ## Vue d'ensemble
 
 NEXUSWAVE est une plateforme modulaire de nœuds, de sous-systèmes et d'outils pour générer, traiter, distribuer, surveiller et contrôler la radiodiffusion FM analogique. Elle travaille en MPX bande de base ; elle ne génère ni n'amplifie de RF.
 
-Une bibliothèque et un service qui transforment la télémétrie des nœuds en alarmes et en historique et envoient les alarmes au serveur. Elle décide quand une alarme est levée, acquittée et effacée. Il propose aussi des règles d'alarme sur l'état de la chaîne audio, avec une alarme par étage déclenchée à partir d'une gravité configurable et une hystérésis facultative, ainsi qu'un fichier de configuration pour les règles, la gravité de chaque état et la taille de l'historique. Un service (serve) lit la télémétrie des nœuds et, sur demande, la chaîne audio du serveur, et envoie à NEXUSWAVE-SERVER des alarmes de silence, niveau, excursion de fréquence, pilote stéréo, injection RDS, température, tampon, perte de paquets, dérive d'horloge et absence de données ; un rapport donne la plage de chaque relevé. Essayé uniquement avec des relevés simulés. Il peut aussi lire les relevés que les nœuds publient par MQTT, en vérifiant la taille et la forme de chaque message (désactivé par défaut ; aucune image de nœud ne publie encore de relevés).
+Une bibliothèque et un service qui transforment la télémétrie des nœuds en alarmes et en historique et envoient les alarmes au serveur. Elle décide quand une alarme est levée, acquittée et effacée. Il propose aussi des règles d'alarme sur l'état de la chaîne audio, avec une alarme par étage déclenchée à partir d'une gravité configurable et une hystérésis facultative, ainsi qu'un fichier de configuration pour les règles, la gravité de chaque état et la taille de l'historique. Un service (serve) lit la télémétrie des nœuds et, sur demande, la chaîne audio du serveur, et envoie à NEXUSWAVE-SERVER des alarmes de silence, niveau, excursion de fréquence, pilote stéréo, injection RDS, température, tampon, perte de paquets, dérive d'horloge et absence de données ; un rapport donne la plage de chaque relevé. Essayé uniquement avec des relevés simulés. Il peut aussi lire les relevés que les nœuds publient par MQTT, en vérifiant la taille et la forme de chaque message (désactivé par défaut ; un nœud peut les publier, également désactivé par défaut, et aucun n'a été essayé sur une carte). Sa page web, désactivée à la livraison, permet de se connecter avec son compte NEXUSWAVE-SERVER et a un onglet station qui lit le niveau de puissance, les textes en direct du RDS, les changements dus au silence et le journal d'émission ; l'outil de mise à jour du serveur peut activer la page en HTTPS. Essayé sur PC et dans un conteneur, pas sur la carte.
 
 ## Captures d'écran
 
