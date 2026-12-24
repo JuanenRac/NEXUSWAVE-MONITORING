@@ -108,6 +108,42 @@ class ServiceTest(unittest.TestCase):
         self.service.telemetry(telemetry(temperature=20), 1)
         self.assertEqual(sent(self.service), [("temperature_high", False)])
 
+    def test_an_alarm_sent_again_keeps_its_reading(self):
+        self.service.tick(0)
+        self.service.telemetry(telemetry(temperature=70), 0)
+        self.service.pending.clear()
+        self.service.tick(30)
+        messages = {m["payload"]["code"]: m["payload"].get("message") for m in self.service.pending}
+        self.assertEqual(messages["temperature_high"], "temperature 70")
+
+    def test_alarms_of_simulated_readings_say_so(self):
+        marked = telemetry(temperature=70)
+        marked["payload"]["simulated"] = True
+        self.service.telemetry(marked, 0)
+        self.service.telemetry(telemetry("mpx-2", temperature=70), 0)
+        self.service.chain({"simulated": True, "nodes": [{"node_id": "ip-mpx", "level_dbfs": 0}]}, 0)
+        self.service.chain({"simulated": True, "nodes": [{"node_id": "ip-mpx", "level_dbfs": 0}]}, 2)
+        self.service.tick(20)
+        text = {(m["payload"]["node_id"], m["payload"]["code"]): m["payload"].get("message") for m in self.service.pending}
+        self.assertEqual(text["mpx-1", "temperature_high"], "temperature 70 [simulated]")
+        self.assertEqual(text["mpx-2", "temperature_high"], "temperature 70")
+        self.assertEqual(text["ip-mpx", "level_high"], "level_dbfs 0 [simulated]")
+        self.assertEqual(text["mpx-1", LOST_CODE], "[simulated]")
+        self.assertIsNone(text["mpx-2", LOST_CODE])
+        everything = MonitorService(load_service_config(), simulated=True)
+        everything.telemetry(telemetry(temperature=70), 0)
+        self.assertEqual(everything.pending[0]["payload"]["message"], "temperature 70 [simulated]")
+
+    def test_an_alarm_taken_back_counts_from_when_it_began(self):
+        self.service.seed([{"node_id": "mpx-1", "code": "temperature_high", "since_ms": 4000, "message": "temperature 71"}], 10)
+        self.service.tick(10)
+        self.service.tick(40)
+        again = [m["payload"] for m in self.service.pending if m["payload"]["code"] == "temperature_high"]
+        self.assertEqual(again[0]["message"], "temperature 71")
+        self.service.telemetry(telemetry(temperature=20), 50)
+        (alarm,) = [a for a in self.service.report.as_dict()["alarms"] if a["code"] == "temperature_high"]
+        self.assertEqual(alarm["active_s"], 46.0)
+
     def test_what_is_not_a_reading_is_counted_and_ignored(self):
         for message in (None, [], {}, telemetry("Bad Node", level_dbfs=1), telemetry(level_dbfs=float("nan")),
                         telemetry(level_dbfs=True), telemetry(level_dbfs="-3")):
@@ -184,6 +220,7 @@ class ServerTest(unittest.TestCase):
         self.assertIsNone(link.deliver({"a": 1}))
         self.assertEqual(link.alarms()[0]["code"], "temperature_high")
         self.assertIsNone(ServerLink("http://127.0.0.1:1", None).deliver({}))
+        self.assertIsNone(ServerLink("http://127.0.0.1:1", None).alarms())
         with self.assertRaises(ValueError):
             ServerLink("file:///etc/passwd", None)
 
@@ -197,6 +234,23 @@ class ServerTest(unittest.TestCase):
             self.assertIn("mpx-1", report.read_text(encoding="utf-8"))
         self.assertEqual([(body["payload"]["code"], body["payload"]["active"]) for _, body in Fake.received],
                          [("temperature_high", False)])
+
+    def test_a_server_that_refuses_the_reading_is_not_asked_again(self):
+        def refuse(handler):
+            handler._answer(401, {"error": "unauthorized"})
+
+        with mock.patch.object(Fake, "do_GET", refuse), contextlib.redirect_stderr(io.StringIO()) as notes:
+            self.assertEqual(ServerLink(self.url, None).alarms(), [])
+        self.assertIn("NEXUSWAVE_READ_TOKEN", notes.getvalue())
+
+    def test_the_alarms_are_asked_again_until_the_server_answers(self):
+        answers = [None, [{"node_id": "mpx-1", "code": "temperature_high"}]]
+        lines = json.dumps(telemetry(temperature=20)) + "\n"
+        with mock.patch.dict(os.environ, {"NEXUSWAVE_INGEST_TOKEN": "i" * 32}), mock.patch("sys.stdin", io.StringIO(lines)), \
+                mock.patch.object(run, "SEED_EVERY_S", 0.0), mock.patch.object(ServerLink, "alarms", lambda _: answers.pop(0)), \
+                contextlib.redirect_stderr(io.StringIO()):
+            self.assertEqual(main(["serve", "--server", self.url]), 0)
+        self.assertEqual(answers, [])
 
     def test_serve_needs_the_token_and_dry_run_prints(self):
         line = json.dumps(telemetry(temperature=70)) + "\n"

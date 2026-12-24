@@ -21,6 +21,7 @@ from nexuswave_monitoring.alarms import AlarmEngine, Event, Rule
 
 CONFIG_FILE = Path(__file__).resolve().parents[2] / "config" / "service.json"
 SOURCE = "monitoring"
+SIMULATED_MARK = " [simulated]"  # ends the message of an alarm raised by simulated readings
 LOST_CODE = "telemetry_lost"
 SEVERITIES = ("info", "warning", "critical")
 NODE_ID = re.compile(r"[a-z0-9][a-z0-9-]{0,62}")
@@ -139,8 +140,11 @@ class Report:
 class MonitorService:
     """Turns the readings of the nodes into node.alarm.event messages, which wait in `pending` to be delivered."""
 
-    def __init__(self, config: ServiceConfig) -> None:
+    def __init__(self, config: ServiceConfig, simulated: bool = False) -> None:
         self.config = config
+        self.all_simulated = simulated  # every reading this run takes is simulated
+        self.simulated: set[str] = set()  # nodes whose readings say they are simulated
+        self.messages: dict[tuple[str, str], str] = {}  # the text of each active alarm, to send it again
         self.limits = {limit.code: limit for limit in config.limits}
         self.engine = AlarmEngine([limit.rule for limit in config.limits])
         self.pending: deque[dict[str, Any]] = deque(maxlen=MAX_PENDING)
@@ -155,10 +159,16 @@ class MonitorService:
     def _severity(self, code: str) -> str:
         return "critical" if code == LOST_CODE else self.limits[code].severity
 
-    def _send(self, node_id: str, code: str, active: bool, now: float, message: str | None = None) -> None:
+    def _text(self, node_id: str, reading: str) -> str:
+        """The message of a raised alarm: the reading, marked when it is a simulated one."""
+        if not (self.all_simulated or node_id in self.simulated):
+            return reading[:256]
+        return reading[:256 - len(SIMULATED_MARK)] + SIMULATED_MARK
+
+    def _send(self, node_id: str, code: str, active: bool, now: float) -> None:
         payload: dict[str, Any] = {"code": code, "severity": self._severity(code), "active": active, "node_id": node_id}
-        if message:
-            payload["message"] = message[:256]
+        if active and (message := self.messages.get((node_id, code))):
+            payload["message"] = message
         self.pending.append({
             "schema_version": "0.0.1", "msg_type": "node.alarm.event", "msg_id": str(uuid.uuid4()),
             "timestamp_ms": max(0, int(now * 1000)), "source": SOURCE, "payload": payload,
@@ -167,7 +177,11 @@ class MonitorService:
     def _change(self, node_id: str, code: str, active: bool, now: float, value: float | None = None) -> None:
         self.events.append(Event(node_id, code, "raised" if active else "cleared", value, now))
         self.report.alarm(node_id, code, active, now)
-        self._send(node_id, code, active, now, None if value is None else f"{self.limits[code].metric} {value:g}")
+        if active:
+            self.messages[node_id, code] = self._text(node_id, "" if value is None else f"{self.limits[code].metric} {value:g}").strip()
+        else:
+            self.messages.pop((node_id, code), None)
+        self._send(node_id, code, active, now)
 
     def reading(self, node_id: str, metric: str, value: object, now: float) -> None:
         if NODE_ID.fullmatch(node_id) is None or not _number(value) or (node_id not in self.seen and len(self.seen) >= MAX_NODES):
@@ -179,6 +193,7 @@ class MonitorService:
             self.lost.discard(node_id)
             self.events.append(Event(node_id, LOST_CODE, "cleared", None, now))
             self.report.alarm(node_id, LOST_CODE, False, now)
+            self.messages.pop((node_id, LOST_CODE), None)
             self._send(node_id, LOST_CODE, False, now)
         self.report.reading(node_id, metric, number, now)
         for limit in self.config.limits:
@@ -194,6 +209,8 @@ class MonitorService:
         if not isinstance(payload, dict) or not isinstance(payload.get("node_id"), str) or not isinstance(payload.get("metrics"), dict):
             self.rejected += 1
             return
+        if payload.get("simulated") is True and NODE_ID.fullmatch(payload["node_id"]) and len(self.simulated) < MAX_NODES:
+            self.simulated.add(payload["node_id"])
         for metric, value in payload["metrics"].items():
             self.reading(payload["node_id"], metric, value, now)
 
@@ -205,6 +222,8 @@ class MonitorService:
                 self.rejected += 1
                 continue
             name = node["node_id"]
+            if status.get("simulated") is True and NODE_ID.fullmatch(name) and len(self.simulated) < MAX_NODES:
+                self.simulated.add(name)
             for metric in ("level_dbfs", "clock_drift_ppm"):
                 if metric in node:
                     self.reading(name, metric, node[metric], now)
@@ -219,7 +238,9 @@ class MonitorService:
                         self.reading(name, "rtp_loss_percent", 100 * (lost - before[1]) / total, now)
 
     def seed(self, active: Iterable[object], now: float) -> None:
-        """Takes the active alarms the server already has, so that a restarted monitor can clear them."""
+        """Takes the active alarms the server already has, so that a restarted monitor can clear them.
+
+        The report counts each one from the time the server says it began, and its message is kept."""
         for alarm in active:
             if not isinstance(alarm, dict) or not isinstance(alarm.get("node_id"), str):
                 continue
@@ -231,7 +252,12 @@ class MonitorService:
             else:
                 continue
             self.seen.setdefault(node, now)
-            self.report.alarm(node, str(code), True, now)
+            since = alarm.get("since_ms")
+            began = since / 1000 if _number(since) and 0 <= since <= now * 1000 else now
+            self.report.alarm(node, str(code), True, began)
+            text = alarm.get("message")
+            if isinstance(text, str) and text:
+                self.messages.setdefault((node, str(code)), text[:256])
 
     def tick(self, now: float) -> None:
         """Raises telemetry_lost for the nodes that stopped reporting and sends the active alarms again from time to time."""
@@ -240,6 +266,8 @@ class MonitorService:
                 self.lost.add(node)
                 self.events.append(Event(node, LOST_CODE, "raised", None, now))
                 self.report.alarm(node, LOST_CODE, True, now)
+                if self.all_simulated or node in self.simulated:
+                    self.messages[node, LOST_CODE] = SIMULATED_MARK.strip()
                 self._send(node, LOST_CODE, True, now)
         if self.resent is None:
             self.resent = now

@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import http.client
 import json
+import sys
 import urllib.error
 import urllib.request
 from typing import Any
@@ -44,12 +45,21 @@ class ServerLink:
             return None
         return True
 
-    def alarms(self) -> list[Any]:
-        """The active alarms of the server; empty when it cannot be asked."""
+    def alarms(self) -> list[Any] | None:
+        """The active alarms of the server.
+
+        None: it cannot be asked now, try again later. Empty as well when it refuses the token: that does not change
+        by asking again."""
         try:
             answer = self._call("/api/v1/alarms", self.read_token)
-        except (OSError, ValueError, http.client.HTTPException):
+        except urllib.error.HTTPError as error:
+            error.close()
+            if error.code not in (401, 403):
+                return None
+            print("the server refuses to show its alarms: set NEXUSWAVE_READ_TOKEN", file=sys.stderr, flush=True)
             return []
+        except (OSError, ValueError, http.client.HTTPException):
+            return None
         return answer.get("active", []) if isinstance(answer, dict) else []
 
     def chain(self) -> Any:
