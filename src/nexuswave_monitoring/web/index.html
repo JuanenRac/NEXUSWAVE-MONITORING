@@ -1,0 +1,101 @@
+<!doctype html>
+<!-- NEXUSWAVE-MONITORING - web page. Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NEXUSWAVE Monitoring</title>
+<link rel="stylesheet" href="/app.css">
+</head>
+<body>
+<header>
+  <div class="brand">
+    <span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+    <div><strong>NEXUSWAVE</strong><span data-t="title"></span></div>
+  </div>
+  <div class="tools">
+    <label><span class="sr" data-t="language"></span><select id="language"></select></label>
+    <form id="signin">
+      <label><span class="sr" data-t="token"></span><input id="token" type="password" autocomplete="off" spellcheck="false"></label>
+      <button type="submit" data-t="signin"></button>
+      <button type="button" id="signout" data-t="signout" hidden></button>
+    </form>
+  </div>
+</header>
+<nav id="tabs">
+  <button data-tab="overview" data-t="tab.overview"></button>
+  <button data-tab="charts" data-t="tab.charts"></button>
+  <button data-tab="alarms" data-t="tab.alarms"></button>
+  <button data-tab="reports" data-t="tab.reports"></button>
+  <button data-tab="settings" data-t="tab.settings"></button>
+</nav>
+<div id="simulated" class="banner sim" data-t="simulated.long" hidden></div>
+<div id="message" class="banner" role="status" hidden></div>
+<main>
+  <section id="overview">
+    <div id="summary" class="tiles"></div>
+    <div id="active"></div>
+    <div id="nodes" class="cards"></div>
+  </section>
+  <section id="charts" hidden>
+    <div class="filters">
+      <label><span data-t="node"></span><select id="chart-node"></select></label>
+      <label><span data-t="reading"></span><select id="chart-metric"></select></label>
+      <label><span data-t="range"></span><select id="chart-hours"></select></label>
+      <label class="check"><input type="checkbox" id="chart-table"><span data-t="table"></span></label>
+    </div>
+    <div class="panel">
+      <h2 id="chart-title"></h2>
+      <div id="chart"></div>
+      <div id="chart-key" class="key"></div>
+      <div id="chart-rows" hidden></div>
+    </div>
+  </section>
+  <section id="alarms" hidden>
+    <div class="panel"><h2 data-t="active.count"></h2><div id="alarm-active"></div></div>
+    <div class="panel">
+      <h2 data-t="silences.count"></h2>
+      <p class="hint" data-t="silence.help"></p>
+      <form id="silence" class="filters">
+        <label><span data-t="node"></span><select id="silence-node"></select></label>
+        <label><span data-t="alarm"></span><select id="silence-code"></select></label>
+        <label><span data-t="minutes"></span><input id="silence-minutes" type="number" min="1" max="10080" value="60" required></label>
+        <label><span data-t="reason"></span><input id="silence-reason" maxlength="120"></label>
+        <button type="submit" data-t="add"></button>
+      </form>
+      <div id="silences"></div>
+    </div>
+    <div class="panel"><h2 data-t="history.log"></h2><div id="alarm-log"></div></div>
+  </section>
+  <section id="reports" hidden>
+    <form id="report-form" class="filters">
+      <label><span data-t="range"></span>
+        <select id="report-period"><option value="day" data-t="daily"></option><option value="month" data-t="monthly"></option></select>
+      </label>
+      <label><span data-t="date"></span><input id="report-date" type="date" required></label>
+      <button type="submit" data-t="show"></button>
+      <button type="button" id="report-csv" data-t="download.csv"></button>
+      <button type="button" id="report-json" data-t="download.json"></button>
+      <button type="button" id="report-print" data-t="print"></button>
+    </form>
+    <div class="panel">
+      <h2 id="report-title"></h2>
+      <p class="hint" data-t="utc"></p>
+      <div id="report"></div>
+    </div>
+  </section>
+  <section id="settings" hidden>
+    <form id="settings-form">
+      <div class="panel"><h2 data-t="thresholds"></h2><div id="limits"></div></div>
+      <div class="panel filters">
+        <label><span data-t="retention"></span><input id="retention" type="number" min="24" max="8760" required></label>
+        <label><span data-t="summary"></span><input id="summary-days" type="number" min="31" max="3660" required></label>
+        <button type="submit" data-t="save"></button>
+      </div>
+    </form>
+  </section>
+</main>
+<footer>NEXUSWAVE-MONITORING <span id="version"></span></footer>
+<script src="/app.js"></script>
+</body>
+</html>

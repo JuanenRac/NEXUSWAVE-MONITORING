@@ -34,16 +34,20 @@ The node images of today send heartbeats, health reports and command results, an
 ## Running it
 
 ```
-python -m nexuswave_monitoring serve --server http://127.0.0.1:18190 [--chain] [--events FILE] [--report FILE] [--simulated] [--dry-run]
+python -m nexuswave_monitoring serve --server http://127.0.0.1:18190 [--chain] [--events FILE] [--data FOLDER] [--web] [--report FILE] [--simulated] [--dry-run]
 ```
 
-The ingest token is read from `NEXUSWAVE_INGEST_TOKEN` (never from the command line). Without `--chain` and without MQTT the command ends when its input ends; it exits 1 if alarm messages could not be delivered.
+The ingest token is read from `NEXUSWAVE_INGEST_TOKEN` (never from the command line). Without `--chain`, MQTT or the web page the command ends when its input ends; it exits 1 if alarm messages could not be delivered.
 
 While the server does not answer, up to 1000 alarm messages wait, the oldest dropped first. At start the active alarms of the server are read, so that a restarted service can clear those whose codes it manages, whoever raised them. While the server does not answer they are asked for again every 5 seconds; a server that asks for a read token needs `NEXUSWAVE_READ_TOKEN`. The report counts such an alarm from the time the server says it began.
 
 ## As a service
 
 The installer of NEXUSWAVE-SERVER runs it as `nexuswave-monitoring.service` when it is given the service package (`--monitoring nexuswave-monitoring-X.Y.Z.tgz`, signed like the other packages; `python tools/make_package.py OUTPUT_FOLDER` makes it). The service runs `serve --chain` against the server of the same machine and keeps its events in `/var/lib/nexuswave/monitoring`. It reads the audio chain of the server; to read a broker too, keep an MQTT settings file outside the installed version and name it in `/opt/nexuswave/etc/monitoring.env` with `NEXUSWAVE_MQTT_CONFIG` (and the password with `password_file` or `NEXUSWAVE_MQTT_PASSWORD`). Tried in a container of GitHub Actions, not on the board; the service with MQTT has not been tried as an installed unit.
+
+## History and web page
+
+With `--events` or `--data`, or with the web page on, the service keeps the history of the readings and alarms: [WEB.md](WEB.md).
 
 ## What the alarm says
 
