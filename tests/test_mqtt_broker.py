@@ -51,8 +51,8 @@ class RealBrokerTest(unittest.TestCase):
                     "-days", "1", "-extfile", "ext", "-out", "server.crt")
             words = {name: secrets.token_hex(12) for name in ("monitoring", "mon-1")}
             for index, (name, word) in enumerate(words.items()):
-                flags = "-bc" if index == 0 else "-b"
-                subprocess.run([TOOLS["mosquitto_passwd"], flags, "users", name, word], cwd=folder, check=True,
+                flags = ["-c", "-b"] if index == 0 else ["-b"]  # mosquitto_passwd takes its options one by one
+                subprocess.run([TOOLS["mosquitto_passwd"], *flags, "users", name, word], cwd=folder, check=True,
                                capture_output=True)
             (folder / "acl").write_text(
                 "user monitoring\ntopic read nexuswave/+/audio/+/status\ntopic read nexuswave/+/chain\n"
