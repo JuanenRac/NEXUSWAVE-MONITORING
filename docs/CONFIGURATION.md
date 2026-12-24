@@ -34,4 +34,20 @@ Read by `serve` and `report`, as strictly as the file above.
 
 The shipped limits (silence below -50 dBFS for 10 s, deviation above 75 kHz, pilot outside 8 to 10 % and the others in the file) are starting values for the simulation; none has been compared with an instrument. `clock_drift_ppm` is taken without its sign.
 
-`serve` reads two environment variables: `NEXUSWAVE_INGEST_TOKEN`, required unless `--dry-run`, and `NEXUSWAVE_READ_TOKEN`, when the server asks for one.
+## MQTT input: `config/mqtt.json`
+
+Read by `serve`, strictly, and all the settings are present. Another file: `--mqtt-config FILE` or `NEXUSWAVE_MQTT_CONFIG`. A wrong setting stops the start.
+
+| Setting | As shipped | Meaning |
+|---|---|---|
+| `enabled` | `false` | `true` reads the broker |
+| `url` | `mqtts://127.0.0.1:8883` | `mqtts://` (certificate and name always checked) or `mqtt://`; no account in it |
+| `username` | empty | account of the broker |
+| `password_file` | empty | file with the password on one line; or `NEXUSWAVE_MQTT_PASSWORD`, not both |
+| `ca_file` | empty | PEM of the authority of the installation; empty uses those of the system |
+| `allow_plaintext` | `false` | needed for `mqtt://` to a broker outside this computer |
+| `client_id` | `nexuswave-monitoring` | name of the connection; two services need different ones |
+| `keepalive_s` | 30 | 5 to 3600 |
+| `max_message_bytes` | 16384 | 256 to 65536; a longer message is thrown away as it arrives |
+
+`serve` reads two environment variables besides the MQTT ones: `NEXUSWAVE_INGEST_TOKEN`, required unless `--dry-run`, and `NEXUSWAVE_READ_TOKEN`, when the server asks for one.

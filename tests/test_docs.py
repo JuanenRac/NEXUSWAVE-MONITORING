@@ -11,6 +11,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
 from nexuswave_monitoring.chain import RULE_KEYS
+from nexuswave_monitoring.mqtt import KEYS as MQTT_KEYS
 
 DOCS = ROOT / "docs"
 
@@ -21,6 +22,12 @@ class DocumentationTest(unittest.TestCase):
         for name in sorted(RULE_KEYS | {"status_severity", "raise_above", "history_size"}):
             with self.subTest(name):
                 self.assertIn(f"`{name}`", text)
+
+    def test_every_setting_of_the_mqtt_input_is_documented(self):
+        text = (DOCS / "CONFIGURATION.md").read_text(encoding="utf-8")
+        for name in sorted(MQTT_KEYS):
+            with self.subTest(name):
+                self.assertIn(f"| `{name}` |", text)
 
     def test_links_between_documents_resolve(self):
         for path in DOCS.glob("*.md"):

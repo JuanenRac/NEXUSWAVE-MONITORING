@@ -35,13 +35,13 @@ GPL-3.0-or-later - see LICENSE
 
 | | |
 |---|---|
-| Tests | 105 (`unittest`) |
+| Tests | 129 (`unittest`) |
 
 ## Overview
 
 NEXUSWAVE is a modular platform of nodes, subsystems and tools to generate, process, distribute, monitor and control analog FM broadcast. It works with MPX baseband; it does not generate or amplify RF.
 
-A library and a service that turn the telemetry of the nodes into alarms and history and send the alarms to the server. It decides when an alarm is raised, acknowledged and cleared. It also has alarm rules over the audio chain status, with one alarm per stage raised from a configurable severity and an optional hysteresis, and a configuration file for the rules, the severity of each status and the history size. A service (serve) reads the telemetry of the nodes and, on request, the audio chain of the server, and sends alarms to NEXUSWAVE-SERVER for silence, level, frequency deviation, stereo pilot, RDS injection, temperature, buffer, packet loss, clock drift and lost data; a report gives the range of each reading. Tried with simulated readings only.
+A library and a service that turn the telemetry of the nodes into alarms and history and send the alarms to the server. It decides when an alarm is raised, acknowledged and cleared. It also has alarm rules over the audio chain status, with one alarm per stage raised from a configurable severity and an optional hysteresis, and a configuration file for the rules, the severity of each status and the history size. A service (serve) reads the telemetry of the nodes and, on request, the audio chain of the server, and sends alarms to NEXUSWAVE-SERVER for silence, level, frequency deviation, stereo pilot, RDS injection, temperature, buffer, packet loss, clock drift and lost data; a report gives the range of each reading. Tried with simulated readings only. It can also read the readings the nodes publish over MQTT, checking the size and form of every message (off by default; no node image publishes readings yet).
 
 ## Screenshots
 

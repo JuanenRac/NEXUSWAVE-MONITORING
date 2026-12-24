@@ -35,13 +35,13 @@ GPL-3.0-or-later - see LICENSE
 
 | | |
 |---|---|
-| Tests | 105 (`unittest`) |
+| Tests | 129 (`unittest`) |
 
 ## Überblick
 
 NEXUSWAVE ist eine modulare Plattform aus Knoten, Teilsystemen und Werkzeugen, um analogen UKW-Rundfunk zu erzeugen, zu verarbeiten, zu verteilen, zu überwachen und zu steuern. Sie arbeitet mit MPX im Basisband; sie erzeugt und verstärkt kein HF-Signal.
 
-Eine Bibliothek und ein Dienst, die aus der Telemetrie der Knoten Alarme und Verlauf erzeugen und die Alarme an den Server senden. Sie entscheidet, wann ein Alarm ausgelöst, quittiert und gelöscht wird. Außerdem gibt es Alarmregeln über den Zustand der Audiokette, mit einem Alarm je Stufe, der ab einer einstellbaren Schwere ausgelöst wird, und einer optionalen Hysterese, sowie eine Konfigurationsdatei für die Regeln, die Schwere jedes Zustands und die Größe des Verlaufs. Ein Dienst (serve) liest die Telemetrie der Knoten und auf Wunsch die Audiokette des Servers und sendet an NEXUSWAVE-SERVER Alarme zu Stille, Pegel, Frequenzhub, Stereopilot, RDS-Einspeisung, Temperatur, Puffer, Paketverlust, Taktabweichung und fehlenden Daten; ein Bericht nennt die Spanne jedes Messwerts. Nur mit simulierten Messwerten erprobt.
+Eine Bibliothek und ein Dienst, die aus der Telemetrie der Knoten Alarme und Verlauf erzeugen und die Alarme an den Server senden. Sie entscheidet, wann ein Alarm ausgelöst, quittiert und gelöscht wird. Außerdem gibt es Alarmregeln über den Zustand der Audiokette, mit einem Alarm je Stufe, der ab einer einstellbaren Schwere ausgelöst wird, und einer optionalen Hysterese, sowie eine Konfigurationsdatei für die Regeln, die Schwere jedes Zustands und die Größe des Verlaufs. Ein Dienst (serve) liest die Telemetrie der Knoten und auf Wunsch die Audiokette des Servers und sendet an NEXUSWAVE-SERVER Alarme zu Stille, Pegel, Frequenzhub, Stereopilot, RDS-Einspeisung, Temperatur, Puffer, Paketverlust, Taktabweichung und fehlenden Daten; ein Bericht nennt die Spanne jedes Messwerts. Nur mit simulierten Messwerten erprobt. Er kann auch die Messwerte lesen, die die Knoten über MQTT veröffentlichen, und prüft dabei Größe und Form jeder Nachricht (standardmäßig aus; noch veröffentlicht kein Knoten-Image Messwerte).
 
 ## Bildschirmfotos
 
