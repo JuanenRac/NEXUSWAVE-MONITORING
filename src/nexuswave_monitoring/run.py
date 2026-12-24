@@ -21,6 +21,7 @@ from nexuswave_monitoring.service import CONFIG_FILE, MonitorService, load_servi
 from nexuswave_monitoring.store import EventStore
 
 MAX_LINE = 64 * 1024
+SEED_EVERY_S = 5.0
 
 
 def parse_line(line: str) -> Any:
@@ -70,8 +71,22 @@ def serve(args: argparse.Namespace, service: MonitorService, lines: Iterable[str
     deliver: Callable[[dict[str, Any]], bool | None] = link.deliver
     if args.dry_run:
         deliver = lambda message: print(json.dumps(message), flush=True) is None  # noqa: E731
-    else:
-        service.seed(link.alarms(), time.time())
+
+    # A server that does not answer yet (both started by a power cut, for example) is asked again until it does.
+    seeded = args.dry_run
+    next_seed = 0.0
+
+    def seed() -> None:
+        nonlocal seeded, next_seed
+        if seeded or time.time() < next_seed:
+            return
+        next_seed = time.time() + SEED_EVERY_S
+        active = link.alarms()
+        if active is not None:
+            service.seed(active, time.time())
+            seeded = True
+
+    seed()
     store = None if args.events is None else EventStore(args.events)
     received: queue.Queue[str | None] = queue.Queue(maxsize=1000)
 
@@ -92,6 +107,7 @@ def serve(args: argparse.Namespace, service: MonitorService, lines: Iterable[str
     next_poll = 0.0
     try:
         while not ended:
+            seed()
             try:
                 line = received.get(timeout=1.0)
                 if line is None:
@@ -130,12 +146,13 @@ def main(argv: list[str]) -> int:
     live.add_argument("--dry-run", action="store_true", help="print the alarm messages instead of sending them")
     live.add_argument("--events", type=Path, help="keep the changes of the alarms in this file")
     live.add_argument("--report", type=Path, help="write the report of the run to this file at the end")
+    live.add_argument("--simulated", action="store_true", help="the readings are simulated: every alarm says so")
     offline = commands.add_parser("report", help="report on recorded node messages, one JSON object per line")
     offline.add_argument("file", type=Path)
     for command in (live, offline):
         command.add_argument("--config", type=Path, default=CONFIG_FILE)
     args = parser.parse_args(argv)
-    service = MonitorService(load_service_config(args.config))
+    service = MonitorService(load_service_config(args.config), getattr(args, "simulated", False))
     if args.command == "report":
         with args.file.open(encoding="utf-8", errors="replace") as stream:
             print(json.dumps(report(stream, service), indent=2))

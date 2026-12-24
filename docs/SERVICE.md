@@ -12,12 +12,16 @@ Metrics with a limit in `config/service.json` can raise alarms; the usual ones a
 ## Running it
 
 ```
-python -m nexuswave_monitoring serve --server http://127.0.0.1:18190 [--chain] [--events FILE] [--report FILE] [--dry-run]
+python -m nexuswave_monitoring serve --server http://127.0.0.1:18190 [--chain] [--events FILE] [--report FILE] [--simulated] [--dry-run]
 ```
 
 The ingest token is read from `NEXUSWAVE_INGEST_TOKEN` (never from the command line). Without `--chain` the command ends when its input ends; it exits 1 if alarm messages could not be delivered.
 
-While the server does not answer, up to 1000 alarm messages wait, the oldest dropped first. At start the active alarms of the server are read, so that a restarted service can clear those whose codes it manages, whoever raised them.
+While the server does not answer, up to 1000 alarm messages wait, the oldest dropped first. At start the active alarms of the server are read, so that a restarted service can clear those whose codes it manages, whoever raised them. While the server does not answer they are asked for again every 5 seconds; a server that asks for a read token needs `NEXUSWAVE_READ_TOKEN`. The report counts such an alarm from the time the server says it began.
+
+## What the alarm says
+
+The message of an alarm is the reading that raised it, and it is the same every time the alarm is sent again. It ends with ` [simulated]` when the readings are simulated: with `--simulated`, when the payload of the telemetry has `"simulated": true`, or when the audio chain of the server says it is simulated. NEXUSWAVE-STUDIO and NEXUSWAVE-ANDROID show that mark in the language of the screen.
 
 ## Reports
 

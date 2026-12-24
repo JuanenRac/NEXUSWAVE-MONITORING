@@ -64,7 +64,7 @@ class CutAnswerTest(unittest.TestCase):
 
     def test_an_answer_cut_or_not_http_is_an_unreachable_server(self):
         for answer in (CUT_BODY, NOT_HTTP):
-            self.assertEqual(self.call(answer, ServerLink.alarms), [], answer)
+            self.assertIsNone(self.call(answer, ServerLink.alarms), answer)
             self.assertIsNone(self.call(answer, ServerLink.chain), answer)
             self.assertIsNone(self.call(answer, lambda link: link.deliver({"payload": {}})), answer)
 
