@@ -31,7 +31,7 @@ GPL-3.0-or-later - see LICENSE
 
 ---
 
-**Where it stands:** version 0.0.3. Beyond the skeleton there are the first pieces of the audio chain, tried only with automated tests and in simulation; the rest of the features below are planned. Nothing has been tried on real hardware.
+**Where it stands:** version 0.0.3. So far there are the first pieces of the audio chain, tried only with automated tests and in simulation; the rest of the features below are planned. Nothing has been tried on real hardware.
 
 | | |
 |---|---|
