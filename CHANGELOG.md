@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- `serve` can read the readings the nodes publish over MQTT (`config/mqtt.json`, off as shipped): telemetry of `audio/mpx|source|processing/status` and the status of the chain, each message checked for size, topic and exact form; TLS and an account, without a new dependency. Tried with made-up readings, a stand-in broker and a real broker in GitHub Actions; not on hardware, and no node image publishes readings yet.
 - Service package `nexuswave-monitoring-X.Y.Z.tgz` (`tools/make_package.py`, also made by the package build), which the installer of NEXUSWAVE-SERVER runs as a service.
 - The message of an alarm of simulated readings ends with `[simulated]`: with the new option `serve --simulated`, when the telemetry says `"simulated": true`, or when the audio chain of the server is simulated.
 - Fixed: an alarm sent again lost its message on the server.

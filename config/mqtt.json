@@ -1,0 +1,11 @@
+{
+  "enabled": false,
+  "url": "mqtts://127.0.0.1:8883",
+  "username": "",
+  "password_file": "",
+  "ca_file": "",
+  "allow_plaintext": false,
+  "client_id": "nexuswave-monitoring",
+  "keepalive_s": 30,
+  "max_message_bytes": 16384
+}
