@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- Service package `nexuswave-monitoring-X.Y.Z.tgz` (`tools/make_package.py`, also made by the package build), which the installer of NEXUSWAVE-SERVER runs as a service.
 - The message of an alarm of simulated readings ends with `[simulated]`: with the new option `serve --simulated`, when the telemetry says `"simulated": true`, or when the audio chain of the server is simulated.
 - Fixed: an alarm sent again lost its message on the server.
 - Fixed: when the server did not answer at start, its active alarms were never read and could stay active for ever; they are now asked for again until it answers. A report counts such an alarm from when it began.
