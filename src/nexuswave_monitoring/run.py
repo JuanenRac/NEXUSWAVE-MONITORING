@@ -9,6 +9,8 @@ import argparse
 import json
 import os
 import queue
+import random
+import sqlite3
 import ssl
 import sys
 import threading
@@ -17,9 +19,10 @@ from collections.abc import Callable, Iterable
 from pathlib import Path
 from typing import Any
 
-from nexuswave_monitoring import mqtt
+from nexuswave_monitoring import demo, history, mqtt, web
 from nexuswave_monitoring.link import ServerLink
 from nexuswave_monitoring.service import CONFIG_FILE, MonitorService, load_service_config
+from nexuswave_monitoring.station import Station
 from nexuswave_monitoring.store import EventStore
 
 MAX_LINE = 64 * 1024
@@ -83,14 +86,20 @@ def from_broker(service: MonitorService, settings: mqtt.MqttSettings, topic: str
 
 
 def serve(args: argparse.Namespace, service: MonitorService, lines: Iterable[str],
-          broker: mqtt.MqttSettings | None = None, password: str = "") -> int:
+          broker: mqtt.MqttSettings | None = None, password: str = "", station: Station | None = None,
+          page: web.WebServer | None = None) -> int:
+    lock = station.lock if station is not None else threading.RLock()
+    demonstration = getattr(args, "demo", False)
+    noise = random.Random(1) if demonstration else None
     ingest = os.environ.get("NEXUSWAVE_INGEST_TOKEN")
     if not args.dry_run and not ingest:
         print("set NEXUSWAVE_INGEST_TOKEN to the ingest token of the server, or use --dry-run", file=sys.stderr)
         return 2
     link = ServerLink(args.server, ingest, os.environ.get("NEXUSWAVE_READ_TOKEN"))
     deliver: Callable[[dict[str, Any]], bool | None] = link.deliver
-    if args.dry_run:
+    if demonstration:
+        deliver = lambda message: True
+    elif args.dry_run:
         deliver = lambda message: print(json.dumps(message), flush=True) is None  # noqa: E731
 
     # A server that does not answer yet (both started by a power cut, for example) is asked again until it does.
@@ -104,7 +113,8 @@ def serve(args: argparse.Namespace, service: MonitorService, lines: Iterable[str
         next_seed = time.time() + SEED_EVERY_S
         active = link.alarms()
         if active is not None:
-            service.seed(active, time.time())
+            with lock:
+                service.seed(active, time.time())
             seeded = True
 
     seed()
@@ -142,29 +152,42 @@ def serve(args: argparse.Namespace, service: MonitorService, lines: Iterable[str
         listening.start()
     ended = False
     next_poll = 0.0
+    next_demo = 0.0
     try:
         while not ended:
             seed()
             try:
                 line = received.get(timeout=1.0)
+            except queue.Empty:
+                line = ""
+            # The server is asked without the lock: the web page does not wait for it.
+            chain = None
+            if args.chain and time.time() >= next_poll:
+                next_poll = time.time() + 1.0
+                chain = link.chain()
+            with lock:
                 if line is None:
-                    ended = not args.chain and broker is None
+                    ended = not args.chain and broker is None and page is None and noise is None
                 elif isinstance(line, tuple):
                     assert broker is not None
                     from_broker(service, broker, *line, time.time())
                 elif line.strip():
                     service.telemetry(parse_line(line), time.time())
-            except queue.Empty:
-                pass
-            if args.chain and time.time() >= next_poll:
-                next_poll = time.time() + 1.0
-                service.chain(link.chain(), time.time())
-            service.tick(time.time())
-            for event in service.events:
+                if noise is not None and time.time() >= next_demo:
+                    next_demo = time.time() + 2.0
+                    for message in demo.messages(time.time(), time.time(), noise):
+                        service.telemetry(message, time.time())
+                if chain is not None:
+                    service.chain(chain, time.time())
+                service.tick(time.time())
+                events = list(service.events)
+                service.events.clear()
+                if station is not None:
+                    station.keep(events, time.time())
+            for event in events:
                 print(f"{event.kind} {event.metric} on {event.node_id}", file=sys.stderr, flush=True)
                 if store is not None:
                     store.append(event, time.time())
-            service.events.clear()
             flush(service, deliver, lambda text: print(text, file=sys.stderr))
     except KeyboardInterrupt:
         pass
@@ -172,6 +195,11 @@ def serve(args: argparse.Namespace, service: MonitorService, lines: Iterable[str
         if subscriber is not None and listening is not None:
             subscriber.stop.set()
             listening.join(timeout=3)
+        if page is not None:
+            page.shutdown()
+            page.server_close()
+        if station is not None:
+            station.close()
         if args.report is not None:
             Path(args.report).write_text(json.dumps(service.report.as_dict(), indent=2) + "\n", encoding="utf-8")
     if service.pending:
@@ -207,19 +235,63 @@ def main(argv: list[str]) -> int:
     live.add_argument("--simulated", action="store_true", help="the readings are simulated: every alarm says so")
     live.add_argument("--mqtt-config", type=Path,
                       help="settings of the broker the nodes publish to; off unless the file turns it on")
+    live.add_argument("--web", action="store_true", help="serve the web page, on the loopback unless the settings say otherwise")
+    live.add_argument("--web-config", type=Path, help="settings of the web page; off unless the file or --web turns it on")
+    live.add_argument("--data", type=Path, help="folder of the history and the changed settings (default: that of --events)")
+    live.add_argument("--history-config", type=Path, default=history.CONFIG_FILE)
+    live.add_argument("--demo", action="store_true",
+                      help="made-up readings, to look at the web page: nothing is sent to a server or kept on disk")
     offline = commands.add_parser("report", help="report on recorded node messages, one JSON object per line")
     offline.add_argument("file", type=Path)
     for command in (live, offline):
         command.add_argument("--config", type=Path, default=CONFIG_FILE)
     args = parser.parse_args(argv)
-    service = MonitorService(load_service_config(args.config), getattr(args, "simulated", False))
     if args.command == "report":
+        service = MonitorService(load_service_config(args.config))
         with args.file.open(encoding="utf-8", errors="replace") as stream:
             print(json.dumps(report(stream, service), indent=2))
         return 0
+    if args.demo:
+        if args.data is not None or args.events is not None or args.chain:
+            parser.error("--demo keeps nothing and reads nothing: it does not go with --data, --events or --chain")
+        args.dry_run = args.web = args.simulated = True
     try:
-        broker, password = broker_of(args.mqtt_config)
+        broker, password = (None, "") if args.demo else broker_of(args.mqtt_config)
     except (OSError, ValueError) as error:
         print(f"MQTT settings: {error}", file=sys.stderr)
         return 2
-    return serve(args, service, sys.stdin, broker, password)
+    try:
+        station, page = station_of(args)
+    except (OSError, ValueError, sqlite3.Error) as error:
+        print(f"web page or history settings: {error}", file=sys.stderr)
+        return 2
+    if station is None:
+        service = MonitorService(load_service_config(args.config), args.simulated)
+    else:
+        service = station.service
+    lines: Iterable[str] = () if args.demo else sys.stdin
+    return serve(args, service, lines, broker, password, station, page)
+
+
+def station_of(args: argparse.Namespace) -> tuple[Station | None, web.WebServer | None]:
+    """The history, the changeable settings and the web page, when any of them was asked for."""
+    named = args.web_config or os.environ.get("NEXUSWAVE_MONITORING_WEB_CONFIG")
+    settings = web.load_web_config(Path(named) if named else web.CONFIG_FILE)
+    wanted = args.web or settings.enabled
+    data = args.data or (None if args.events is None else args.events.parent)
+    if args.demo:
+        data = None
+    elif data is None and not wanted:
+        return None, None
+    base = json.loads(args.config.read_text(encoding="utf-8"))
+    station = Station(base, history.load_history_config(args.history_config), data, args.simulated)
+    if args.demo:
+        demo.fill(station, time.time(), random.Random(1))
+        print("demo: every reading is made up and no message is sent", file=sys.stderr, flush=True)
+    if not wanted:
+        return station, None
+    page = web.start(settings, station)
+    scheme = "https" if settings.cert_file else "http"
+    host = f"[{settings.host}]" if ":" in settings.host else settings.host
+    print(f"web page on {scheme}://{host}:{page.server_address[1]}/", file=sys.stderr, flush=True)
+    return station, page

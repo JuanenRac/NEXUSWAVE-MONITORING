@@ -1,0 +1,6 @@
+{
+  "retention_hours": 24,
+  "step_s": 10,
+  "summary_days": 400,
+  "max_points": 5000000
+}

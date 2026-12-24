@@ -51,3 +51,33 @@ Read by `serve`, strictly, and all the settings are present. Another file: `--mq
 | `max_message_bytes` | 16384 | 256 to 65536; a longer message is thrown away as it arrives |
 
 `serve` reads two environment variables besides the MQTT ones: `NEXUSWAVE_INGEST_TOKEN`, required unless `--dry-run`, and `NEXUSWAVE_READ_TOKEN`, when the server asks for one.
+
+## History: `config/history.json`
+
+All the settings are present. Another file: `--history-config FILE`.
+
+| Setting | As shipped | Meaning |
+|---|---|---|
+| `retention_hours` | 24 | how long the points of the charts are kept; 24 to 8760 |
+| `step_s` | 10 | what one point covers, in seconds; 1 to 600 |
+| `summary_days` | 400 | how long the daily summaries and the alarm history are kept; 31 to 3660 |
+| `max_points` | 5000000 | most points of all series together; the oldest go first |
+
+## Web page: `config/web.json`
+
+Off as shipped. All the settings are present. Another file: `--web-config FILE` or `NEXUSWAVE_MONITORING_WEB_CONFIG`; `--web` turns the page on without changing the file.
+
+| Setting | As shipped | Meaning |
+|---|---|---|
+| `enabled` | `false` | `true` serves the page |
+| `host` | `127.0.0.1` | address to listen on |
+| `port` | 18195 | port; 0 takes a free one |
+| `cert_file` | empty | certificate (PEM) for HTTPS |
+| `key_file` | empty | its key; both or neither |
+| `allow_plaintext` | `false` | needed to serve plain HTTP outside this computer |
+
+Tokens come from `NEXUSWAVE_MONITORING_READ_TOKEN` and `NEXUSWAVE_MONITORING_ADMIN_TOKEN` (at least 16 characters, different from each other).
+
+## Changes made on the page: `settings.json`
+
+Written in the data folder (`--data`, or that of `--events`). It holds only what differs from the shipped files: the limits (on or off, value, hysteresis and delays), `retention_hours`, `summary_days` and the silences. An update of the service keeps it. A file that is not valid stops the start; deleting it goes back to the shipped values.

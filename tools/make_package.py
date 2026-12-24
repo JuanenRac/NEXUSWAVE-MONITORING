@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# NEXUSWAVE-MONITORING - the package the installer of NEXUSWAVE-SERVER takes: the source, the settings and the licence in
+# NEXUSWAVE-MONITORING - the package the installer of NEXUSWAVE-SERVER takes: the source, the web page, the settings and the licence in
 # nexuswave-monitoring-X.Y.Z.tgz. The same commit gives the same bytes (SOURCE_DATE_EPOCH).
 # Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 #
@@ -15,7 +15,8 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def files(root: Path = ROOT) -> list[Path]:
-    found = [*(root / "src" / "nexuswave_monitoring").rglob("*.py"), *(root / "config").glob("*.json"), root / "LICENSE"]
+    found = [*(root / "src" / "nexuswave_monitoring").rglob("*.py"), *(root / "config").glob("*.json"),
+             *(root / "src" / "nexuswave_monitoring" / "web").glob("*"), root / "LICENSE"]
     return sorted(path for path in found if "__pycache__" not in path.parts)
 
 

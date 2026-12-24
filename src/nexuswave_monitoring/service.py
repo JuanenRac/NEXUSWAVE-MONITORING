@@ -12,7 +12,7 @@ import math
 import re
 import uuid
 from collections import deque
-from collections.abc import Iterable
+from collections.abc import Callable, Iterable
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -28,6 +28,7 @@ NODE_ID = re.compile(r"[a-z0-9][a-z0-9-]{0,62}")
 LIMIT_KEYS = {"code", "metric", "below", "above", "severity", "hysteresis", "raise_after_s", "clear_after_s"}
 MAX_PENDING = 1000
 MAX_NODES = 256
+MAX_METRICS = 64  # last values kept for each node
 ABSOLUTE = {"clock_drift_ppm"}  # the limit holds in both directions
 
 
@@ -155,18 +156,41 @@ class MonitorService:
         self.lost: set[str] = set()
         self.counters: dict[str, tuple[int, int]] = {}  # node: RTP received and lost
         self.resent: float | None = None
+        self.latest: dict[str, dict[str, float]] = {}  # node: the last value of each reading
+        # Set by the caller: told every reading taken, and asked whether an alarm is silenced.
+        self.observer: Callable[[str, str, float, bool, float], None] | None = None
+        self.silenced: Callable[[str, str, float], bool] | None = None
 
-    def _severity(self, code: str) -> str:
-        return "critical" if code == LOST_CODE else self.limits[code].severity
+    def severity(self, code: str) -> str:
+        limit = self.limits.get(code)
+        return "critical" if code == LOST_CODE or limit is None else limit.severity
+
+    def is_simulated(self, node_id: str) -> bool:
+        return self.all_simulated or node_id in self.simulated
+
+    def set_config(self, config: ServiceConfig, now: float) -> None:
+        """New limits while running. An alarm whose limit is gone is cleared; the others keep their state."""
+        codes = {limit.code for limit in config.limits}
+        for node, code in sorted(self.engine.active):
+            if code not in codes:
+                del self.engine.active[node, code]
+                self._change(node, code, False, now)
+        self.config = config
+        self.limits = {limit.code: limit for limit in config.limits}
+        self.engine.rules = {limit.code: limit.rule for limit in config.limits}
+        self.engine.pending.clear()
 
     def _text(self, node_id: str, reading: str) -> str:
         """The message of a raised alarm: the reading, marked when it is a simulated one."""
-        if not (self.all_simulated or node_id in self.simulated):
+        if not self.is_simulated(node_id):
             return reading[:256]
         return reading[:256 - len(SIMULATED_MARK)] + SIMULATED_MARK
 
     def _send(self, node_id: str, code: str, active: bool, now: float) -> None:
-        payload: dict[str, Any] = {"code": code, "severity": self._severity(code), "active": active, "node_id": node_id}
+        # A silence holds back what would be raised or sent again. Clearing is always sent.
+        if active and self.silenced is not None and self.silenced(node_id, code, now):
+            return
+        payload: dict[str, Any] = {"code": code, "severity": self.severity(code), "active": active, "node_id": node_id}
         if active and (message := self.messages.get((node_id, code))):
             payload["message"] = message
         self.pending.append({
@@ -196,6 +220,11 @@ class MonitorService:
             self.messages.pop((node_id, LOST_CODE), None)
             self._send(node_id, LOST_CODE, False, now)
         self.report.reading(node_id, metric, number, now)
+        latest = self.latest.setdefault(node_id, {})
+        if metric in latest or len(latest) < MAX_METRICS:
+            latest[metric] = number
+        if self.observer is not None:
+            self.observer(node_id, metric, number, self.is_simulated(node_id), now)
         for limit in self.config.limits:
             if limit.metric != metric:
                 continue
@@ -266,7 +295,7 @@ class MonitorService:
                 self.lost.add(node)
                 self.events.append(Event(node, LOST_CODE, "raised", None, now))
                 self.report.alarm(node, LOST_CODE, True, now)
-                if self.all_simulated or node in self.simulated:
+                if self.is_simulated(node):
                     self.messages[node, LOST_CODE] = SIMULATED_MARK.strip()
                 self._send(node, LOST_CODE, True, now)
         if self.resent is None:

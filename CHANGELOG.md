@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+- History of the readings and of the alarms (SQLite, standard library): points with lowest, mean and highest value for 24 hours as shipped (up to a year), and daily summaries and alarm history for 400 days. A history that cannot be opened or written does not stop the alarms.
+- Daily and monthly reports (UTC), as a page to print, CSV and JSON.
+- Web page of the service in eight languages, white, silver and blue: last readings, charts with limits, alarms, silences, reports and settings. Off as shipped, on the loopback; a token and HTTPS are needed outside this computer, and changes need the administrator token.
+- The limits of the alarms (on or off, value, hysteresis, delays) and the retention can be changed while running; only what differs from the shipped files is kept, in `settings.json`.
+- Silences with a mandatory end (at most 7 days): no message is raised or sent again to the server while they last; the alarm is still shown and recorded.
+- `serve --demo`: made-up readings, marked as simulated, to look at the page; nothing is sent or kept. Tried only with made-up and simulated readings, on the loopback; not on hardware.
 - `serve` can read the readings the nodes publish over MQTT (`config/mqtt.json`, off as shipped): telemetry of `audio/mpx|source|processing/status` and the status of the chain, each message checked for size, topic and exact form; TLS and an account, without a new dependency. Tried with made-up readings, a stand-in broker and a real broker in GitHub Actions; not on hardware, and no node image publishes readings yet.
 - Service package `nexuswave-monitoring-X.Y.Z.tgz` (`tools/make_package.py`, also made by the package build), which the installer of NEXUSWAVE-SERVER runs as a service.
 - The message of an alarm of simulated readings ends with `[simulated]`: with the new option `serve --simulated`, when the telemetry says `"simulated": true`, or when the audio chain of the server is simulated.
