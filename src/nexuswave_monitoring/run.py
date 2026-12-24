@@ -290,7 +290,7 @@ def station_of(args: argparse.Namespace) -> tuple[Station | None, web.WebServer 
         print("demo: every reading is made up and no message is sent", file=sys.stderr, flush=True)
     if not wanted:
         return station, None
-    page = web.start(settings, station)
+    page = web.start(settings, station, server_url=getattr(args, "server", web.DEFAULT_SERVER), demo=args.demo)
     scheme = "https" if settings.cert_file else "http"
     host = f"[{settings.host}]" if ":" in settings.host else settings.host
     print(f"web page on {scheme}://{host}:{page.server_address[1]}/", file=sys.stderr, flush=True)

@@ -1,7 +1,9 @@
 """NEXUSWAVE-MONITORING - the web page of the service and its HTTP interface. Off as shipped.
 
-Listens on the loopback unless told otherwise. On another address it needs a read token and HTTPS (or an explicit
-choice). Changes need the administrator token; without one nothing can be changed. Tokens come from the environment.
+Listens on the loopback unless told otherwise. On another address it needs HTTPS (or an explicit choice).
+
+People sign in with their account of NEXUSWAVE-SERVER (`accounts.py`), and its roles say who may change what. The keys of
+this service (from the environment) are used when the server does not answer, or as `sign_in` says.
 
 Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 """
@@ -9,7 +11,6 @@ Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-
 from __future__ import annotations
 
 import hmac
-import ipaddress
 import json
 import os
 import socket
@@ -20,13 +21,22 @@ import sys
 import threading
 import time
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any
 from urllib.parse import parse_qs, urlsplit
 
-from nexuswave_monitoring import __version__
+from nexuswave_monitoring import __version__, server_readings
+from nexuswave_monitoring.accounts import (
+    SETTINGS_ROLES,
+    SILENCE_ROLES,
+    Accounts,
+    ServerApi,
+    Session,
+    SignInRefused,
+    is_loopback,
+)
 from nexuswave_monitoring.history import report_csv
 from nexuswave_monitoring.station import Station
 
@@ -38,7 +48,13 @@ STATIC = {
     "/app.js": ("app.js", "text/javascript; charset=utf-8"),
     "/i18n.json": ("i18n.json", "application/json; charset=utf-8"),
 }
-KEYS = {"enabled", "host", "port", "cert_file", "key_file", "allow_plaintext"}
+REQUIRED_KEYS = {"enabled", "host", "port", "cert_file", "key_file", "allow_plaintext"}
+OPTIONAL_KEYS = {"sign_in", "server", "server_ca_file", "server_allow_plaintext", "session_grace_minutes", "readings"}
+KEYS = REQUIRED_KEYS | OPTIONAL_KEYS
+# server: accounts of the server, the keys of this service only while it does not answer. server_only: accounts only.
+# server_and_keys: both, always. keys: the keys of this service only, the server is not asked.
+SIGN_IN = ("server", "server_only", "server_and_keys", "keys")
+DEFAULT_SERVER = "http://127.0.0.1:18190"
 READ_TOKEN_VARIABLE = "NEXUSWAVE_MONITORING_READ_TOKEN"
 ADMIN_TOKEN_VARIABLE = "NEXUSWAVE_MONITORING_ADMIN_TOKEN"
 MIN_TOKEN = 16
@@ -64,26 +80,38 @@ class WebSettings:
     cert_file: str = ""
     key_file: str = ""
     allow_plaintext: bool = False
+    sign_in: str = "server"
+    server: str = ""
+    server_ca_file: str = ""
+    server_allow_plaintext: bool = False
+    session_grace_minutes: int = 5
+    readings: tuple[str, ...] = server_readings.READINGS
 
     @property
     def local(self) -> bool:
-        if self.host == "localhost":
-            return True
-        try:
-            return ipaddress.ip_address(self.host).is_loopback
-        except ValueError:
-            return False
+        return is_loopback(self.host)
 
 
 def parse_web_config(data: object) -> WebSettings:
-    if not isinstance(data, dict) or set(data) != KEYS:
-        raise ValueError("the web configuration has exactly " + ", ".join(sorted(KEYS)))
-    for key in ("enabled", "allow_plaintext"):
+    if not isinstance(data, dict) or not REQUIRED_KEYS <= set(data) <= KEYS:
+        raise ValueError("the web configuration has " + ", ".join(sorted(REQUIRED_KEYS)) + " and optionally "
+                         + ", ".join(sorted(OPTIONAL_KEYS)))
+    data = {**{key: getattr(WebSettings, key) for key in OPTIONAL_KEYS}, **data}
+    for key in ("enabled", "allow_plaintext", "server_allow_plaintext"):
         if not isinstance(data[key], bool):
             raise ValueError(f"{key} is true or false")
-    for key in ("host", "cert_file", "key_file"):
+    for key in ("host", "cert_file", "key_file", "server", "server_ca_file"):
         if not isinstance(data[key], str):
             raise ValueError(f"{key} is a text")
+    if data["sign_in"] not in SIGN_IN:
+        raise ValueError("sign_in is one of " + ", ".join(SIGN_IN))
+    grace = data["session_grace_minutes"]
+    if isinstance(grace, bool) or not isinstance(grace, int) or not 0 <= grace <= 60:
+        raise ValueError("session_grace_minutes is a whole number from 0 to 60")
+    wanted = data["readings"]
+    if not isinstance(wanted, (list, tuple)) or not all(item in server_readings.READINGS for item in wanted):
+        raise ValueError("readings is a list of " + ", ".join(server_readings.READINGS))
+    data["readings"] = tuple(item for item in server_readings.READINGS if item in wanted)
     port = data["port"]
     if isinstance(port, bool) or not isinstance(port, int) or not 0 <= port <= 65535:
         raise ValueError("port is a whole number from 0 to 65535")
@@ -110,11 +138,24 @@ def tokens_of(settings: WebSettings, environment: dict[str, str] | None = None) 
     if read and read == admin:
         raise ValueError("the read token and the administrator token must be different")
     if not settings.local:
-        if not read:
+        if settings.sign_in == "keys" and not read:
             raise ValueError(f"a web page on {settings.host} needs {READ_TOKEN_VARIABLE}")
         if not settings.cert_file and not settings.allow_plaintext:
             raise ValueError("a web page outside this computer needs cert_file and key_file, or allow_plaintext")
     return read, admin
+
+
+@dataclass(frozen=True)
+class Caller:
+    """Who makes a request: a person signed in, the holder of a key, or anyone on an open loopback page."""
+
+    session: Session | None = None
+    key: str = ""  # "administrator" or "reader"
+
+    def may(self, roles: tuple[str, ...]) -> bool:
+        if self.session is not None:
+            return not self.session.degraded and self.session.role in roles
+        return self.key == "administrator"
 
 
 class Refused(Exception):
@@ -127,8 +168,9 @@ class WebServer(ThreadingHTTPServer):
     daemon_threads = True
 
     def __init__(self, settings: WebSettings, station: Station, read_token: str, admin_token: str,
-                 clock: Callable[[], float] = time.time) -> None:
+                 clock: Callable[[], float] = time.time, accounts: Accounts | None = None, demo: bool = False) -> None:
         self.settings, self.station, self.clock = settings, station, clock
+        self.accounts, self.demo = accounts, demo
         self.read_token, self.admin_token = read_token, admin_token
         self.wrong: dict[str, list[float]] = {}
         self.wrong_lock = threading.Lock()
@@ -172,6 +214,13 @@ class WebServer(ThreadingHTTPServer):
         error = sys.exc_info()[1]
         if not isinstance(error, (OSError, ssl.SSLError)):
             print(f"web: {type(error).__name__}: {error}", file=sys.stderr, flush=True)
+
+    def keys_accepted(self) -> bool:
+        if self.settings.sign_in in ("keys", "server_and_keys"):
+            return True
+        if self.settings.sign_in == "server_only" or self.accounts is None:
+            return False
+        return not self.accounts.reachable()
 
     def blocked(self, address: str) -> bool:
         with self.wrong_lock:
@@ -220,24 +269,82 @@ class Handler(BaseHTTPRequestHandler):
         name = host[1:].split("]")[0] if host.startswith("[") else host.rsplit(":", 1)[0]
         return name in ("localhost", "127.0.0.1", "::1", self.server.settings.host)
 
-    def _authorize(self, write: bool) -> None:
-        address = self.client_address[0]
-        if self.server.blocked(address):
-            raise Refused(429, "too_many_attempts")
+    def _bearer(self) -> str:
         header = self.headers.get("Authorization", "")
-        token = header[7:].encode() if header.startswith("Bearer ") else b""
-        admin = bool(self.server.admin_token) and hmac.compare_digest(token, self.server.admin_token.encode())
-        reader = bool(self.server.read_token) and hmac.compare_digest(token, self.server.read_token.encode())
-        if token and not (admin or reader):
-            self.server.note_wrong(address)
-            raise Refused(401, "wrong_token")
-        if write:
-            if not self.server.admin_token:
-                raise Refused(403, "changes_closed")
-            if not admin:
-                raise Refused(403 if reader else 401, "administrator_needed")
-        elif self.server.read_token and not (admin or reader):
+        return header[7:] if header.startswith("Bearer ") else ""
+
+    def _identify(self, fresh: bool = False) -> Caller | None:
+        """The caller, or None for a request with no token. A token that is not good is refused here."""
+        server, address = self.server, self.client_address[0]
+        if server.blocked(address):
+            raise Refused(429, "too_many_attempts")
+        token = self._bearer()
+        if not token:
+            return None
+        given = token.encode()
+        admin = bool(server.admin_token) and hmac.compare_digest(given, server.admin_token.encode())
+        reader = bool(server.read_token) and hmac.compare_digest(given, server.read_token.encode())
+        if admin or reader:
+            if not server.keys_accepted():
+                raise Refused(401, "keys_not_accepted")
+            return Caller(key="administrator" if admin else "reader")
+        if server.accounts is not None:
+            session = server.accounts.session(token, fresh)
+            if session is not None:
+                return Caller(session=session)
+        server.note_wrong(address)
+        raise Refused(401, "wrong_token")
+
+    def _reader(self) -> Caller:
+        caller = self._identify()
+        if caller is not None:
+            return caller
+        if self.server.settings.sign_in != "keys":
+            raise Refused(401, "sign_in_needed")
+        if self.server.read_token:
             raise Refused(401, "token_needed")
+        return Caller()
+
+    def _writer(self, roles: tuple[str, ...]) -> Caller:
+        keys_only = self.server.settings.sign_in == "keys"
+        caller = self._identify(fresh=True)
+        if keys_only and not self.server.admin_token:
+            raise Refused(403, "changes_closed")
+        if caller is None:
+            raise Refused(401, "administrator_needed" if keys_only else "sign_in_needed")
+        if caller.may(roles):
+            return caller
+        if caller.session is None:
+            raise Refused(403, "administrator_needed")
+        if caller.session.degraded:
+            raise Refused(503, "server_unreachable")
+        raise Refused(403, "role_not_allowed")
+
+    def _about(self) -> dict[str, Any]:
+        """What the page needs before anyone signs in; with a token, also who is signed in."""
+        server = self.server
+        mode = server.settings.sign_in
+        try:
+            caller = self._identify()
+        except Refused as refused:
+            if refused.status == 429:
+                raise
+            caller = None
+        session = None if caller is None else caller.session
+        signed = None
+        if session is not None:
+            signed = {"name": session.name, "role": session.role, "read_only": session.degraded}
+        elif caller is not None:
+            signed = {"name": "", "role": caller.key, "read_only": caller.key != "administrator"}
+        return {
+            "sign_in": mode,
+            "accounts": mode != "keys",
+            "server_reachable": server.accounts.reachable() if server.accounts is not None else None,
+            "keys_accepted": server.keys_accepted(),
+            "open": mode == "keys" and not server.read_token,
+            "signed_in": signed,
+            "readings": list(server.settings.readings) if mode != "keys" or server.demo else [],
+        }
 
     def _body(self) -> Any:
         if self.headers.get("Content-Type", "").split(";")[0].strip() != "application/json":
@@ -285,11 +392,18 @@ class Handler(BaseHTTPRequestHandler):
             return
         if not path.startswith("/api/"):
             raise Refused(404, "not_found")
-        self._authorize(write=False)
+        if path == "/api/session":
+            self._json(200, self._about())
+            return
+        caller = self._reader()
         station, now = self.server.station, self.server.clock()
+        if path == "/api/server":
+            self._json(200, self._server_readings(caller, query.get("node", ""), now))
+            return
         with station.lock:
             if path == "/api/status":
-                answer = {**station.status(now), "version": __version__, "changes_open": bool(self.server.admin_token)}
+                may = {"settings": caller.may(SETTINGS_ROLES), "silences": caller.may(SILENCE_ROLES)}
+                answer = {**station.status(now), "version": __version__, "may": may, "changes_open": any(may.values())}
             elif path == "/api/series":
                 answer = {"series": station.history.index()}
             elif path == "/api/history":
@@ -315,47 +429,96 @@ class Handler(BaseHTTPRequestHandler):
                 raise Refused(404, "not_found")
         self._json(200, answer)
 
+    def _server_readings(self, caller: Caller, node: str, now: float) -> dict[str, Any]:
+        """Only a signed in person sees them, with the own token: the server decides what that account may read."""
+        wanted, accounts = self.server.settings.readings, self.server.accounts
+        if self.server.demo:
+            return server_readings.demo(wanted, now)
+        if caller.session is None or accounts is None:
+            return server_readings.unavailable("needs_account", wanted)
+        return server_readings.collect(accounts.api, caller.session.server_token, wanted, node)
+
     def _audit(self, what: str) -> None:
         print(f"web: {self.client_address[0]} {what}", file=sys.stderr, flush=True)
 
     def _put(self, path: str, query: dict[str, str]) -> None:
         if path != "/api/settings":
             raise Refused(404, "not_found")
-        self._authorize(write=True)
+        caller = self._writer(SETTINGS_ROLES)
         body = self._body()
         station = self.server.station
         with station.lock:
             station.change_settings(body, self.server.clock())
-        self._audit("changed the settings: " + json.dumps(body)[:500])
+        self._audit(f"{self._who(caller)} changed the settings: " + json.dumps(body)[:500])
         self._json(200, {"ok": True})
 
+    def _sign_in(self) -> None:
+        server, address = self.server, self.client_address[0]
+        if server.accounts is None:
+            raise Refused(404, "not_found")
+        if server.blocked(address):
+            raise Refused(429, "too_many_attempts")
+        body = self._body()
+        if not isinstance(body, dict) or set(body) - {"name", "password", "code"}:
+            raise Refused(400, "rejected")
+        name, password, code = body.get("name"), body.get("password"), body.get("code", "")
+        if not (isinstance(name, str) and isinstance(password, str) and isinstance(code, str)
+                and 0 < len(name) <= 64 and 0 < len(password) <= 128 and len(code) <= 64):
+            raise Refused(400, "rejected")
+        try:
+            token, session = server.accounts.sign_in(name, password, code)
+        except SignInRefused as refused:
+            if refused.error == "wrong_account":
+                server.note_wrong(address)
+            raise Refused(refused.status, refused.error) from None
+        self._audit(f"signed in as {json.dumps(session.name)}")
+        self._json(200, {"token": token, "name": session.name, "role": session.role})
+
+    def _who(self, caller: Caller) -> str:
+        return json.dumps(caller.session.name) if caller.session is not None else "the administrator key"
+
     def _post(self, path: str, query: dict[str, str]) -> None:
+        if path == "/api/signin":
+            self._sign_in()
+            return
+        if path == "/api/signout":
+            if self.server.accounts is not None and self._bearer():
+                self.server.accounts.sign_out(self._bearer())
+            self._json(200, {"ok": True})
+            return
         if path != "/api/silences":
             raise Refused(404, "not_found")
-        self._authorize(write=True)
+        caller = self._writer(SILENCE_ROLES)
         body = self._body()
         station = self.server.station
         with station.lock:
             item = station.settings.add_silence(body, self.server.clock())
-        self._audit(f"added a silence: {json.dumps(item)}")
+        self._audit(f"{self._who(caller)} added a silence: {json.dumps(item)}")
         self._json(201, item)
 
     def _delete(self, path: str, query: dict[str, str]) -> None:
         if not path.startswith("/api/silences/"):
             raise Refused(404, "not_found")
-        self._authorize(write=True)
+        caller = self._writer(SILENCE_ROLES)
         station = self.server.station
         with station.lock:
             removed = station.settings.remove_silence(path.removeprefix("/api/silences/"))
         if not removed:
             raise Refused(404, "not_found")
-        self._audit("removed a silence")
+        self._audit(f"{self._who(caller)} removed a silence")
         self._json(200, {"ok": True})
 
 
-def start(settings: WebSettings, station: Station, environment: dict[str, str] | None = None) -> WebServer:
-    """The server, already answering in its own thread."""
+def start(settings: WebSettings, station: Station, environment: dict[str, str] | None = None,
+          server_url: str = DEFAULT_SERVER, demo: bool = False) -> WebServer:
+    """The server, already answering in its own thread. `server_url` is used unless the settings name another one."""
+    if demo:  # there is no server to sign in to
+        settings = replace(settings, sign_in="keys")
     read, admin = tokens_of(settings, environment)
-    server = WebServer(settings, station, read, admin)
+    accounts = None
+    if settings.sign_in != "keys":
+        api = ServerApi(settings.server or server_url, settings.server_ca_file, settings.server_allow_plaintext)
+        accounts = Accounts(api, settings.session_grace_minutes * 60)
+    server = WebServer(settings, station, read, admin, accounts=accounts, demo=demo)
     threading.Thread(target=server.serve_forever, daemon=True).start()
     return server

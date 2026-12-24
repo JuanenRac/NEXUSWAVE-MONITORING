@@ -15,15 +15,16 @@
   </div>
   <div class="tools">
     <label><span class="sr" data-t="language"></span><select id="language"></select></label>
-    <form id="signin">
-      <label><span class="sr" data-t="token"></span><input id="token" type="password" autocomplete="off" spellcheck="false"></label>
-      <button type="submit" data-t="signin"></button>
-      <button type="button" id="signout" data-t="signout" hidden></button>
-    </form>
+    <div id="account" hidden>
+      <span id="who" class="who"></span>
+      <button type="button" id="signout" data-t="signout"></button>
+      <button type="button" id="ask" data-t="signin" hidden></button>
+    </div>
   </div>
 </header>
 <nav id="tabs">
   <button data-tab="overview" data-t="tab.overview"></button>
+  <button data-tab="station" data-t="tab.station" hidden></button>
   <button data-tab="charts" data-t="tab.charts"></button>
   <button data-tab="alarms" data-t="tab.alarms"></button>
   <button data-tab="reports" data-t="tab.reports"></button>
@@ -31,11 +32,40 @@
 </nav>
 <div id="simulated" class="banner sim" data-t="simulated.long" hidden></div>
 <div id="message" class="banner" role="status" hidden></div>
+<div id="login" class="login" hidden>
+  <form id="signin" class="panel">
+    <h2 data-t="signin.title"></h2>
+    <p class="hint" id="signin-hint"></p>
+    <div id="with-account">
+      <label><span data-t="user"></span><input id="user" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="64"></label>
+      <label><span data-t="password"></span><input id="password" type="password" autocomplete="current-password" maxlength="128"></label>
+      <label id="code-field" hidden><span data-t="code"></span><input id="code" autocomplete="one-time-code" inputmode="numeric" maxlength="64"></label>
+    </div>
+    <div id="with-key" hidden>
+      <label><span data-t="token"></span><input id="token" type="password" autocomplete="off" spellcheck="false"></label>
+    </div>
+    <button type="submit" data-t="signin"></button>
+    <button type="button" id="other-way" class="link" hidden></button>
+  </form>
+</div>
 <main>
   <section id="overview">
     <div id="summary" class="tiles"></div>
     <div id="active"></div>
     <div id="nodes" class="cards"></div>
+  </section>
+  <section id="station" hidden>
+    <div class="filters">
+      <label><span data-t="node"></span><select id="station-node"></select></label>
+      <fieldset id="station-show"><legend data-t="station.show"></legend></fieldset>
+    </div>
+    <div id="station-note" class="banner" hidden></div>
+    <div class="cards">
+      <div class="panel" id="card-power"><h2 data-t="station.power"></h2><div id="power"></div></div>
+      <div class="panel" id="card-rds"><h2 data-t="station.rds"></h2><div id="rds"></div></div>
+    </div>
+    <div class="panel" id="card-silence"><h2 data-t="station.silence"></h2><div id="silence-changes"></div></div>
+    <div class="panel" id="card-broadcast_log"><h2 data-t="station.broadcast_log"></h2><div id="broadcast-log"></div></div>
   </section>
   <section id="charts" hidden>
     <div class="filters">
