@@ -40,12 +40,12 @@ class SettingsOfThePageTest(unittest.TestCase):
         self.assertEqual(web.tokens_of(settings, {}), ("", ""))
 
     def test_outside_this_computer_a_token_and_https_are_needed(self):
-        outside = web.WebSettings(True, "0.0.0.0")
+        outside = web.WebSettings(True, "0.0.0.0", sign_in="keys")
         with self.assertRaisesRegex(ValueError, "READ_TOKEN"):
             web.tokens_of(outside, {})
         with self.assertRaisesRegex(ValueError, "cert_file"):
             web.tokens_of(outside, {web.READ_TOKEN_VARIABLE: READ})
-        web.tokens_of(web.WebSettings(True, "0.0.0.0", allow_plaintext=True), {web.READ_TOKEN_VARIABLE: READ})
+        web.tokens_of(web.WebSettings(True, "0.0.0.0", allow_plaintext=True, sign_in="keys"), {web.READ_TOKEN_VARIABLE: READ})
         for environment in ({web.ADMIN_TOKEN_VARIABLE: "short"}, {web.READ_TOKEN_VARIABLE: READ, web.ADMIN_TOKEN_VARIABLE: READ}):
             with self.assertRaises(ValueError):
                 web.tokens_of(web.WebSettings(), environment)
@@ -61,7 +61,7 @@ class PageTest(unittest.TestCase):
     def serve(self, read=READ, admin=ADMIN):
         station = Station(BASE, HistoryConfig(), simulated=True)
         environment = {key: value for key, value in ((web.READ_TOKEN_VARIABLE, read), (web.ADMIN_TOKEN_VARIABLE, admin)) if value}
-        server = web.start(web.WebSettings(True, "127.0.0.1", 0), station, environment)
+        server = web.start(web.WebSettings(True, "127.0.0.1", 0, sign_in="keys"), station, environment)
         server.clock = lambda: NOW
         self.addCleanup(station.close)
         self.addCleanup(server.server_close)
@@ -173,7 +173,7 @@ class HttpsTest(unittest.TestCase):
             if made.returncode:
                 self.skipTest("openssl could not make a certificate")
             station = Station(BASE, HistoryConfig())
-            server = web.start(web.WebSettings(True, "127.0.0.1", 0, cert, key), station, {})
+            server = web.start(web.WebSettings(True, "127.0.0.1", 0, cert, key, sign_in="keys"), station, {})
             try:
                 port = server.server_address[1]
                 context = ssl.create_default_context(cafile=cert)
@@ -203,6 +203,14 @@ class LanguagesTest(unittest.TestCase):
         wanted = set(re.findall(r'data-t="([^"]+)"', page)) | set(re.findall(r'\bt\("([^"]+)"\)', script))
         wanted |= {f"c.{limit['code']}" for limit in BASE["limits"]} | {f"m.{limit['metric']}" for limit in BASE["limits"]}
         wanted |= {f"c.{LOST_CODE}", "severity.info", "severity.warning", "severity.critical"}
+        wanted |= {f"role.{role}" for role in ("admin", "technician", "operator", "observer", "administrator", "reader")}
+        wanted |= {f"why.{why}" for why in ("default", "schedule", "silence", "manual", "override", "slot")}
+        wanted |= {f"station.{name}" for name in ("broadcast_log", "silence", "power", "rds", "needs_account",
+                                                   "server_unreachable")}
+        wanted |= {f"part.{name}" for name in ("not_allowed", "role_not_allowed", "not_offered", "too_many_attempts", "other")}
+        wanted |= {f"err.{name}" for name in ("sign_in_needed", "keys_not_accepted", "wrong_account", "code_required",
+                                               "server_unreachable", "server_no_accounts", "server_refused",
+                                               "role_not_allowed")}
         refused = re.findall(r'Refused\([^,]+(?: if \w+ else \d+)?, "(\w+)"\)', Path(web.__file__).read_text(encoding="utf-8"))
         wanted |= {f"err.{name}" for name in ("wrong_token", "token_needed", "administrator_needed", "changes_closed",
                                                "too_many_attempts", "rejected", "other")}

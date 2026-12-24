@@ -10,6 +10,12 @@ let texts = {};
 let language = stored("language") || navigator.language.slice(0, 2);
 if (!LANGUAGES.includes(language)) language = "en";
 let token = sessionStorage.getItem("token") || "";
+let about = null; // what the service says about signing in and about who is signed in
+let withKey = false;
+let asking = false; // an open page where someone wants to give the administrator key
+let hidden = [];
+try { hidden = JSON.parse(stored("hidden") || "[]"); } catch { hidden = []; }
+if (!Array.isArray(hidden)) hidden = [];
 let tab = "overview";
 let status = null;
 let report = null;
@@ -63,6 +69,11 @@ async function api(path, options = {}) {
   if (!response.ok) {
     const body = await response.json().catch(() => ({}));
     say(texts.en[`err.${body.error}`] ? `err.${body.error}` : "err.other");
+    // A session that ended, or a key that is no longer accepted: back to signing in.
+    if (token && ["wrong_token", "keys_not_accepted", "sign_in_needed"].includes(body.error)) {
+      forget();
+      await enter();
+    }
     throw new Error(body.error);
   }
   return response;
@@ -112,12 +123,15 @@ async function drawAlarms() {
   $("alarm-active").replaceChildren(activeTable());
   fill($("silence-node"), [["*", t("all")], ...status.nodes.map((node) => [node.node_id, node.node_id])]);
   fill($("silence-code"), [["*", t("all")], ...Object.keys(texts.en).filter((key) => key.startsWith("c.")).map((key) => [key.slice(2), t(key)])]);
+  $("silence").hidden = !status.may.silences;
   $("silences").replaceChildren(table(["node", "alarm", "until", "reason", ""], status.silences.map((item) => [
     item.node_id === "*" ? t("all") : item.node_id,
     item.code === "*" ? t("all") : t(`c.${item.code}`),
     moment(item.until_s),
     item.reason,
-    el("button", { type: "button", text: t("remove"), onclick: () => change(`/api/silences/${encodeURIComponent(item.id)}`, "DELETE") }),
+    status.may.silences
+      ? el("button", { type: "button", text: t("remove"), onclick: () => change(`/api/silences/${encodeURIComponent(item.id)}`, "DELETE") })
+      : "",
   ])));
   const { log } = await getJson("/api/alarms/log");
   $("alarm-log").replaceChildren(table(["severity", "node", "alarm", "since", "ended", ""], log.map((alarm) => [
@@ -300,6 +314,8 @@ async function drawSettings() {
       t(`c.${row.code}`), t(`m.${row.metric}`), t(row.side), input(row, "value"), number(row.shipped),
       input(row, "hysteresis"), input(row, "raise_after_s"), input(row, "clear_after_s"),
     ])));
+  const may = Boolean(status && status.may.settings);
+  for (const field of $("settings-form").querySelectorAll("input, button")) field.disabled = !may;
   $("retention").value = data.retention_hours;
   $("summary-days").value = data.summary_days;
 }
@@ -313,15 +329,166 @@ function settingsBody() {
   return { limits, retention_hours: Number($("retention").value), summary_days: Number($("summary-days").value) };
 }
 
+/* ---- what the server knows: broadcast log, silence, power and RDS ---- */
+
+const millis = (value) => (value === null || value === undefined ? "" : moment(value / 1000));
+const facts = (rows) => el("dl", {}, ...rows.filter((row) => row !== null).flatMap(([key, value]) =>
+  [el("dt", { text: t(key) }), el("dd", { text: value })]));
+const problem = (part) => (part && part.error ? el("p", { class: "empty", text: t(`part.${part.error}`) }) : null);
+const yes = (value) => t(value ? "on" : "off");
+
+function logTable(part) {
+  const notes = [];
+  if (part.recording === false) notes.push(el("p", { class: "hint", text: t("station.not_recording") }));
+  return el("div", {}, ...notes, table(["began", "ended", "source", "profile", "why", "by", ""], part.entries.map((entry) => [
+    millis(entry.start_ms), entry.end_ms === null ? t("still.active") : millis(entry.end_ms), entry.source, entry.profile,
+    t(`why.${entry.reason}`), entry.by,
+    el("span", {}, entry.interrupted ? el("span", { class: "badge quiet", text: t("interrupted") }) : "", " ", simBadge(entry.simulated) || ""),
+  ])));
+}
+
+function drawPower(power) {
+  return problem(power) || el("div", {},
+    el("p", { class: "big" }, el("b", { text: power.level_w === null ? "–" : `${number(power.level_w)} W` }), " ", simBadge(power.simulated) || ""),
+    el("p", { class: "hint", text: t("station.power.note") }),
+    facts([["station.timetable", yes(power.enabled)],
+      power.reason ? ["why", t(`why.${power.reason}`)] : null,
+      power.max_w === null ? null : ["max", `${number(power.max_w)} W`],
+      power.next === null ? null : ["station.next", `${number(power.next.power_w)} W · ${millis(power.next.at_ms)}`],
+      power.clock_ok ? null : ["station.clock", t("station.clock.unset")]]));
+}
+
+function drawRds(rds) {
+  return problem(rds) || el("div", {},
+    el("p", { class: "big" }, el("b", { class: "ps", text: rds.ps[0] || "–" }), " ", simBadge(rds.simulated) || ""),
+    facts([["station.live", yes(rds.enabled)], ["station.radiotext", rds.radiotext || "–"],
+      rds.ps.length > 1 ? ["station.names", rds.ps.join(" · ")] : null,
+      rds.slot ? ["station.slot", rds.slot] : null,
+      ["station.sent", millis(rds.sent_ms) || "–"],
+      rds.clock_ok ? null : ["station.clock", t("station.clock.unset")]]));
+}
+
+async function drawStation() {
+  const data = await getJson(`/api/server?${new URLSearchParams({ node: $("station-node").value })}`);
+  $("station-note").hidden = data.available;
+  $("station-note").textContent = data.available ? "" : t(`station.${data.reason}`);
+  fill($("station-node"), data.nodes.map((node) => [node.node_id, node.node_id]), data.node);
+  const shown = data.readings.filter((name) => !hidden.includes(name));
+  for (const name of ["power", "rds", "silence", "broadcast_log"]) $(`card-${name}`).hidden = !data.available || !shown.includes(name);
+  $("station-show").replaceChildren(el("legend", { text: t("station.show") }), ...data.readings.map((name) => {
+    const box = el("input", { type: "checkbox", checked: shown.includes(name), onchange: () => {
+      hidden = box.checked ? hidden.filter((item) => item !== name) : [...hidden, name];
+      try { localStorage.setItem("hidden", JSON.stringify(hidden)); } catch { /* private window */ }
+      refresh();
+    } });
+    return el("label", { class: "check" }, box, el("span", { text: t(`station.${name}`) }));
+  }));
+  if (!data.available) return;
+  const none = () => el("p", { class: "empty", text: t("station.no_node") });
+  $("power").replaceChildren(data.power ? drawPower(data.power) : none());
+  $("rds").replaceChildren(data.rds ? drawRds(data.rds) : none());
+  if (data.silence) $("silence-changes").replaceChildren(problem(data.silence) || logTable(data.silence));
+  if (data.broadcast_log) $("broadcast-log").replaceChildren(problem(data.broadcast_log) || logTable(data.broadcast_log));
+}
+
+/* ---- signing in ---- */
+
+function forget() {
+  token = "";
+  sessionStorage.removeItem("token");
+}
+
+function keep(value) {
+  token = value;
+  sessionStorage.setItem("token", value);
+}
+
+const allowed = () => Boolean(about && (about.signed_in || about.open));
+
+function drawLogin() {
+  const accounts = about.accounts;
+  if (!accounts) withKey = true;
+  else if (!about.keys_accepted) withKey = false;
+  else if (about.server_reachable === false) withKey = true;
+  $("with-account").hidden = withKey;
+  $("with-key").hidden = !withKey;
+  for (const id of ["user", "password"]) $(id).required = !withKey;
+  $("token").required = withKey;
+  $("other-way").hidden = !(accounts && about.keys_accepted);
+  $("other-way").textContent = t(withKey ? "signin.account" : "signin.key");
+  $("signin-hint").textContent = t(about.server_reachable === false
+    ? (about.keys_accepted ? "signin.down_key" : "signin.down")
+    : withKey ? "signin.hint_key" : "signin.hint");
+}
+
+// Shows either the form to sign in or the pages, as the service says.
+async function enter() {
+  try {
+    about = await getJson("/api/session");
+  } catch {
+    return;
+  }
+  if (token && !about.signed_in) forget();
+  const who = about.signed_in;
+  if (who || !about.open) asking = false;
+  const inside = allowed() && !asking;
+  $("login").hidden = inside;
+  $("tabs").hidden = !inside;
+  document.querySelector("main").hidden = !inside;
+  $("account").hidden = !who && !about.open;
+  $("signout").hidden = !who;
+  $("ask").hidden = Boolean(who) || !about.open;
+  $("who").textContent = who
+    ? [who.name, t(`role.${who.role}`), who.read_only ? t("read_only") : ""].filter(Boolean).join(" · ") : "";
+  document.querySelector('[data-tab="station"]').hidden = about.readings.length === 0;
+  if (!inside) {
+    $("simulated").hidden = true;
+    drawLogin();
+  }
+}
+
+async function signIn() {
+  if (withKey) {
+    keep($("token").value);
+    $("token").value = "";
+  } else {
+    const body = { name: $("user").value.trim(), password: $("password").value, code: $("code").value.trim() };
+    let answer;
+    try {
+      answer = await (await api("/api/signin", { method: "POST", body: JSON.stringify(body) })).json();
+    } catch (error) {
+      if (error.message === "code_required") {
+        $("code-field").hidden = false;
+        $("code").focus();
+      } else {
+        $("password").value = "";
+        await enter(); // the server may have stopped answering: the key may be accepted now
+      }
+      return;
+    }
+    keep(answer.token);
+    $("password").value = "";
+    $("code").value = "";
+    $("code-field").hidden = true;
+  }
+  say("");
+  asking = false;
+  await enter();
+  if (allowed()) await show(tab);
+  else say("err.wrong_token");
+}
+
 /* ---- page ---- */
 
 async function refresh() {
+  if (!allowed()) return;
   try {
     status = await getJson("/api/status");
-    if ($("message").textContent === t("offline") || $("message").textContent === t("err.token_needed")) say("");
+    if ($("message").textContent === t("offline")) say("");
     $("simulated").hidden = !status.simulated;
     $("version").textContent = status.version;
     if (tab === "overview") drawOverview();
+    if (tab === "station") await drawStation();
     if (tab === "charts") await drawCharts();
     if (tab === "alarms") await drawAlarms();
   } catch { /* said in the message line */ }
@@ -335,6 +502,7 @@ async function show(name) {
     else button.removeAttribute("aria-current");
   }
   say("");
+  if (!allowed()) return;
   await refresh();
   try {
     if (name === "settings") await drawSettings();
@@ -346,7 +514,9 @@ function translate() {
   document.documentElement.lang = language;
   document.title = `NEXUSWAVE · ${t("title")}`;
   for (const node of document.querySelectorAll("[data-t]")) node.textContent = t(node.dataset.t);
-  $("token").placeholder = t("token");
+  if (about) {
+    if (!allowed()) drawLogin();
+  }
 }
 
 async function start() {
@@ -354,28 +524,24 @@ async function start() {
   fill($("language"), LANGUAGES.map((code) => [code, texts[code]._name]), language);
   translate();
   $("report-date").value = new Date().toISOString().slice(0, 10);
-  $("signout").hidden = !token;
   $("language").addEventListener("change", () => {
     language = $("language").value;
     try { localStorage.setItem("language", language); } catch { /* private window */ }
     translate();
-    show(tab);
+    enter().then(() => show(tab));
   });
-  $("signin").addEventListener("submit", (event) => {
-    event.preventDefault();
-    token = $("token").value;
-    $("token").value = "";
-    sessionStorage.setItem("token", token);
-    $("signout").hidden = !token;
-    show(tab);
-  });
-  $("signout").addEventListener("click", () => {
-    token = "";
-    sessionStorage.removeItem("token");
+  $("signin").addEventListener("submit", (event) => { event.preventDefault(); signIn().catch(() => {}); });
+  $("ask").addEventListener("click", () => { asking = !asking; enter().then(() => show(tab)); });
+  $("other-way").addEventListener("click", () => { withKey = !withKey; say(""); drawLogin(); });
+  $("signout").addEventListener("click", async () => {
+    try {
+      await api("/api/signout", { method: "POST", body: "{}" });
+    } catch { /* the session ends by itself */ }
+    forget();
     location.reload();
   });
   for (const button of $("tabs").children) button.addEventListener("click", () => show(button.dataset.tab));
-  for (const id of ["chart-node", "chart-metric", "chart-hours", "chart-table"]) $(id).addEventListener("change", refresh);
+  for (const id of ["station-node", "chart-node", "chart-metric", "chart-hours", "chart-table"]) $(id).addEventListener("change", refresh);
   $("silence").addEventListener("submit", async (event) => {
     event.preventDefault();
     const body = { node_id: $("silence-node").value, code: $("silence-code").value, minutes: Number($("silence-minutes").value), reason: $("silence-reason").value };
@@ -391,8 +557,11 @@ async function start() {
   });
   const asked = location.hash.slice(1);
   const known = [...$("tabs").children].some((button) => button.dataset.tab === asked);
+  await enter();
   await show(known ? asked : "overview");
   setInterval(() => { if (!document.hidden && (tab === "overview" || tab === "charts")) refresh(); }, 5000);
+  // Asks the server less often: it limits how many requests an address makes.
+  setInterval(() => { if (!document.hidden && tab === "station") refresh(); }, 15000);
 }
 
 start();

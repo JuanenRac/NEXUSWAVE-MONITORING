@@ -65,7 +65,7 @@ All the settings are present. Another file: `--history-config FILE`.
 
 ## Web page: `config/web.json`
 
-Off as shipped. All the settings are present. Another file: `--web-config FILE` or `NEXUSWAVE_MONITORING_WEB_CONFIG`; `--web` turns the page on without changing the file.
+Off as shipped. The first six settings are present in every file; the others may be left out and then take the value shown. Another file: `--web-config FILE` or `NEXUSWAVE_MONITORING_WEB_CONFIG`; `--web` turns the page on without changing the file.
 
 | Setting | As shipped | Meaning |
 |---|---|---|
@@ -75,8 +75,21 @@ Off as shipped. All the settings are present. Another file: `--web-config FILE` 
 | `cert_file` | empty | certificate (PEM) for HTTPS |
 | `key_file` | empty | its key; both or neither |
 | `allow_plaintext` | `false` | needed to serve plain HTTP outside this computer |
+| `sign_in` | `server` | who gets in, see the table below |
+| `server` | empty | address of NEXUSWAVE-SERVER for signing in; empty uses that of `serve --server` |
+| `server_ca_file` | empty | PEM of the authority of an `https://` server; empty uses those of the system |
+| `server_allow_plaintext` | `false` | needed to send passwords over `http://` to a server outside this computer |
+| `session_grace_minutes` | 5 | while the server does not answer, how long a person already signed in may still read; 0 to 60, 0 ends it at once |
+| `readings` | all four | what the Station tab asks the server for: `broadcast_log`, `silence`, `power`, `rds`; an empty list removes the tab |
 
-Tokens come from `NEXUSWAVE_MONITORING_READ_TOKEN` and `NEXUSWAVE_MONITORING_ADMIN_TOKEN` (at least 16 characters, different from each other).
+| `sign_in` | Accounts of the server | Keys of this service |
+|---|---|---|
+| `server` | yes | only while the server does not answer |
+| `server_only` | yes | never |
+| `server_and_keys` | yes | always |
+| `keys` | no, the server is not asked | always; with no read key the loopback page is open to read |
+
+The keys come from `NEXUSWAVE_MONITORING_READ_TOKEN` and `NEXUSWAVE_MONITORING_ADMIN_TOKEN` (at least 16 characters, different from each other). Outside this computer a read key is required with `sign_in` `keys`. Set the keys with `server` too, so that the page can be used while the server is down.
 
 ## Changes made on the page: `settings.json`
 

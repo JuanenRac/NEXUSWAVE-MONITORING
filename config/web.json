@@ -4,5 +4,11 @@
   "port": 18195,
   "cert_file": "",
   "key_file": "",
-  "allow_plaintext": false
+  "allow_plaintext": false,
+  "sign_in": "server",
+  "server": "",
+  "server_ca_file": "",
+  "server_allow_plaintext": false,
+  "session_grace_minutes": 5,
+  "readings": ["broadcast_log", "silence", "power", "rds"]
 }
