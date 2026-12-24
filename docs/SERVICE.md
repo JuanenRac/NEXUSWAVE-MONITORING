@@ -19,6 +19,10 @@ The ingest token is read from `NEXUSWAVE_INGEST_TOKEN` (never from the command l
 
 While the server does not answer, up to 1000 alarm messages wait, the oldest dropped first. At start the active alarms of the server are read, so that a restarted service can clear those whose codes it manages, whoever raised them. While the server does not answer they are asked for again every 5 seconds; a server that asks for a read token needs `NEXUSWAVE_READ_TOKEN`. The report counts such an alarm from the time the server says it began.
 
+## As a service
+
+The installer of NEXUSWAVE-SERVER runs it as `nexuswave-monitoring.service` when it is given the service package (`--monitoring nexuswave-monitoring-X.Y.Z.tgz`, signed like the other packages; `python tools/make_package.py OUTPUT_FOLDER` makes it). The service runs `serve --chain` against the server of the same machine and keeps its events in `/var/lib/nexuswave/monitoring`. It reads the audio chain of the server only: telemetry of a broker is not fed to it. Tried in a container of GitHub Actions, not on the board.
+
 ## What the alarm says
 
 The message of an alarm is the reading that raised it, and it is the same every time the alarm is sent again. It ends with ` [simulated]` when the readings are simulated: with `--simulated`, when the payload of the telemetry has `"simulated": true`, or when the audio chain of the server says it is simulated. NEXUSWAVE-STUDIO and NEXUSWAVE-ANDROID show that mark in the language of the screen.

@@ -1,5 +1,5 @@
 # NEXUSWAVE-MONITORING - Package build. Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
-# Started by hand only (workflow_dispatch), by the owner, on a commit of main. It builds the Python wheel twice and stops unless both builds give the same bytes.
+# Started by hand only (workflow_dispatch), by the owner, on a commit of main. It builds the Python wheel and the service package twice and stops unless both builds give the same bytes.
 # It holds no key, signs nothing and publishes no release: the files, SHA256SUMS and build-manifest.json are one artifact with a build-provenance attestation.
 name: Package build (manual)
 
@@ -72,6 +72,8 @@ jobs:
           SOURCE_DATE_EPOCH="$(git log -1 --format=%ct HEAD)"
           export SOURCE_DATE_EPOCH
           mkdir -p out
+          # Before the wheel, which leaves build folders inside src.
+          python tools/make_package.py out
           python -m pip wheel . --no-deps --wheel-dir out
           ls -l out
 
