@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.0.5] - Web with the sign-in of the server users
+
 - The web page signs people in with their account of NEXUSWAVE-SERVER, second factor and recovery codes included, and its roles say who changes limits (administrator, technician) and silences (also operator). The keys of this service are accepted only while the server does not answer. `sign_in` chooses between this, accounts only, both, or keys only. A page that used only keys needs `sign_in` `keys` to work as before.
 - Station tab of the web page: the power level of the timetable of the server, the live texts of the RDS, the changes because of silence and the broadcast log, read with the account of the person signed in. Each part can be switched off, in the settings (`readings`) and in the browser.
 - New optional settings of the web page: `sign_in`, `server`, `server_ca_file`, `server_allow_plaintext`, `session_grace_minutes` and `readings`. The page is still off as shipped.
