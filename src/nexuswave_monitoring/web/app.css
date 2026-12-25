@@ -36,6 +36,10 @@ header {
 .login div { display: flex; flex-direction: column; gap: 12px; margin-bottom: 14px; }
 .login label { display: flex; flex-direction: column; gap: 4px; color: var(--ink-2); font-size: 12px; }
 .login input { font-size: 15px; }
+.secret { display: flex; gap: 6px; }
+.secret input { flex: 1; min-width: 0; }
+.login .secret button.eye { display: inline-flex; align-items: center; padding: 0 10px; color: var(--ink-2); }
+.login .secret button.eye[aria-pressed="true"] { color: var(--blue); }
 .login button[type="submit"] { width: 100%; padding: 10px; font-weight: 600; }
 .login button.link { display: block; margin: 12px auto 0; border: 0; background: none; color: var(--blue); }
 .panel dl { display: grid; grid-template-columns: auto 1fr; gap: 4px 16px; margin: 0; }
