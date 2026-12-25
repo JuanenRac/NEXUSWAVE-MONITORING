@@ -24,7 +24,7 @@ The page is off unless `--web` or [`config/web.json`](CONFIGURATION.md) turns it
 * **Station**: what NEXUSWAVE-SERVER knows: the power level its timetable asks for, the live texts of the RDS of a node, the changes of source because of silence and the broadcast log. Only for a person signed in, with the roles of the server (the RDS is not shown to an observer). Each part has a switch, kept in the browser, and `readings` in the settings. The power level is computed by the server, not measured. A server that does not have a part says so.
 * **Charts**: one reading of one node, with the mean, the range from minimum to maximum and the limits; also as a table.
 * **Alarms**: the active ones, the silences and the history.
-* **Reports**: of a day or a month, in UTC, as a page to print (or save as PDF), CSV or JSON.
+* **Reports**: of a day, a week (Monday to Sunday) or a month, in UTC, of everything or of one station; the comparison of the stations; downloads as PDF, CSV or JSON; and the scheduled reports ([below](#stations-comparison-and-scheduled-reports)).
 * **Settings**: the limits of the alarms and how long the data is kept.
 
 Readings and alarms that come from simulated data say so on the page and in the reports.
@@ -72,6 +72,41 @@ To open it to the network instead of using a tunnel, set `host`, `cert_file` and
 
 Points of `step_s` seconds (lowest, mean and highest) for `retention_hours`, 24 as shipped. A summary per day, node and reading, and the alarm history, for `summary_days`, 400 as shipped. They are in `history.sqlite` of the data folder. A history file that is damaged is renamed and a new one is started; one that cannot be opened is reported and the history is kept in memory, so that the alarms go on.
 
+## Stations, comparison and scheduled reports
+
+A **station** is a named group of nodes. The **comparison** shows, for each station in a day, week or month and in the one before it: the readings of its nodes together, how many alarms were raised and for how long there was an alarm, a critical one or no data (alarms at the same time count once). Without stations, each node is compared by itself. A station with nothing kept says so instead of showing zeros. The period before is only there while its daily summaries are kept (`summary_days`).
+
+A **schedule** writes the report or the comparison of each day, week or month that has ended, after the hour (UTC) it names, as PDF, CSV and JSON, in one of the eight languages. After a restart only the newest ended period is written, if it was not. The files are in the folder `reports` of the data folder, are listed on the page and only the newest `keep` periods of each schedule stay. Without a data folder nothing is written.
+
+A schedule can give **notices**: on the page when a report is written, and as alarms of severity warning, on the page and on the server, when a station had critical alarms for more than `critical_minutes` (`report_attention`) or a report could not be written (`report_failed`; tried again every 15 minutes). Their node is `report-<id of the schedule>`; the next good report clears them, and they can be silenced like any other.
+
+The PDF is made by the service itself, with the fonts of the reader: Japanese and Chinese texts need a reader that has its standard Japanese or Chinese font.
+
+| Setting | As shipped | What it does |
+|---|---|---|
+| `enabled` | `false` | the scheduled reports run |
+| `comparison` | `true` | the comparison is offered |
+| `export` | `true` | files can be downloaded |
+| `notify_server` | `true` | the notices that are alarms are raised |
+| `stations` | none | `id`, `name`, `nodes` (at most 64 stations) |
+| `schedules` | none | at most 20; each with the settings below |
+
+| Schedule setting | As shipped | What it does |
+|---|---|---|
+| `id` | | small letters, digits and hyphens |
+| `enabled` | `true` | this schedule runs |
+| `period` | `day` | `day`, `week` or `month` |
+| `content` | `report` | `report` or `comparison` |
+| `station` | `""` | the report of one station only |
+| `formats` | `["pdf"]` | `pdf`, `csv`, `json` |
+| `hour_utc` | 6 | hour after which the ended period is written |
+| `language` | `en` | language of the PDF |
+| `notify` | `true` | notices of this schedule |
+| `critical_minutes` | 0 | limit of critical alarm time; 0 is none |
+| `keep` | 30 | periods kept (1 to 400) |
+
+They are changed on the page, or with `PUT /api/reports` (the whole object; what is left out goes back to as shipped), and kept in `reports.json` of the data folder. A file that cannot be read leaves the scheduled reports off.
+
 ## Silences
 
 A silence names a node and an alarm, or all of them, for 1 minute to 7 days. While it lasts no message about them is raised or sent again to the server; clearing is still sent. The alarm is shown and kept in the history as silenced.
@@ -90,7 +125,11 @@ The token of a session, or a key when keys are accepted, goes in `Authorization:
 | `GET /api/series` | the readings that have history |
 | `GET /api/history?node=&metric=&hours=` | points of one reading and its limits |
 | `GET /api/alarms/log` | the last 200 alarms |
-| `GET /api/report?period=day&date=YYYY-MM-DD` | report; `period=month&date=YYYY-MM`; `format=csv` |
+| `GET /api/report?period=day&date=YYYY-MM-DD` | report; `period=week` (any day of it) or `period=month&date=YYYY-MM`; `station=` an id; `format=pdf`, `csv` or `json` (a download), `lang=` for the PDF |
+| `GET /api/compare?period=&date=` | comparison of the stations, with the same `format` and `lang` |
+| `GET /api/reports` | switches, stations and schedules, written files and notices |
+| `PUT /api/reports` | administrator or technician: switches, `stations` and `schedules` |
+| `GET /api/reports/files/<name>` | one written report |
 | `GET /api/settings` | limits and retention |
 | `PUT /api/settings` | administrator or technician: `limits`, `retention_hours`, `summary_days` |
 | `POST /api/silences` | administrator, technician or operator: `node_id`, `code`, `minutes`, `reason` |

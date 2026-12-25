@@ -15,6 +15,7 @@ from typing import Any
 
 from nexuswave_monitoring.alarms import Event
 from nexuswave_monitoring.history import History, HistoryConfig
+from nexuswave_monitoring.scheduled import Scheduled
 from nexuswave_monitoring.service import MonitorService
 from nexuswave_monitoring.settings import Settings
 
@@ -41,6 +42,7 @@ class Station:
         self.service.observer = self._reading
         self.service.silenced = self.settings.silenced
         self._failing = False
+        self.reports = Scheduled(self.service, self.history, data)
 
     def _safely(self, work, *arguments) -> None:
         """A disk that fails must not stop the alarms: it is said once."""
@@ -65,6 +67,10 @@ class Station:
                          event.value, self.service.is_simulated(node), self.settings.silenced(node, code, at))
         self._safely(self.history.commit)
         self._safely(self.history.prune, now)
+
+    def run_schedules(self, now: float) -> None:
+        """Writes the scheduled reports that are due; their alarms go out with the next messages."""
+        self._safely(self.reports.tick, now)
 
     def change_settings(self, data: object, now: float) -> None:
         self.settings.change(data)

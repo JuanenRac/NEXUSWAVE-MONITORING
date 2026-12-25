@@ -553,5 +553,79 @@
     "action": "Verifique a alimentação e a rede do nó."
    }
   }
+ },
+ "report_attention": {
+  "severity": "warning",
+  "text": {
+   "en": {
+    "title": "A scheduled report needs attention",
+    "action": "Open the report and check the stations it names."
+   },
+   "es": {
+    "title": "Un informe programado pide atención",
+    "action": "Abra el informe y revise las emisoras que nombra."
+   },
+   "de": {
+    "title": "Ein geplanter Bericht braucht Aufmerksamkeit",
+    "action": "Bericht öffnen und die genannten Sender prüfen."
+   },
+   "fr": {
+    "title": "Un rapport programmé demande de l'attention",
+    "action": "Ouvrez le rapport et vérifiez les stations citées."
+   },
+   "it": {
+    "title": "Un rapporto programmato richiede attenzione",
+    "action": "Aprire il rapporto e controllare le emittenti indicate."
+   },
+   "ja": {
+    "title": "定期レポートに要確認の項目があります",
+    "action": "レポートを開き、挙げられた放送局を確認してください。"
+   },
+   "zh": {
+    "title": "定时报告需要关注",
+    "action": "请打开报告并检查所列电台。"
+   },
+   "pt": {
+    "title": "Um relatório programado requer atenção",
+    "action": "Abra o relatório e verifique as emissoras indicadas."
+   }
+  }
+ },
+ "report_failed": {
+  "severity": "warning",
+  "text": {
+   "en": {
+    "title": "A scheduled report was not written",
+    "action": "Check the free space and the data folder of the monitoring service."
+   },
+   "es": {
+    "title": "No se pudo escribir un informe programado",
+    "action": "Revise el espacio libre y la carpeta de datos del servicio de monitorización."
+   },
+   "de": {
+    "title": "Ein geplanter Bericht wurde nicht geschrieben",
+    "action": "Freien Speicher und Datenordner des Überwachungsdienstes prüfen."
+   },
+   "fr": {
+    "title": "Un rapport programmé n'a pas été écrit",
+    "action": "Vérifiez l'espace libre et le dossier de données du service de surveillance."
+   },
+   "it": {
+    "title": "Un rapporto programmato non è stato scritto",
+    "action": "Controllare lo spazio libero e la cartella dati del servizio di monitoraggio."
+   },
+   "ja": {
+    "title": "定期レポートを書き込めませんでした",
+    "action": "監視サービスの空き容量とデータフォルダーを確認してください。"
+   },
+   "zh": {
+    "title": "定时报告未能写入",
+    "action": "请检查监控服务的剩余空间和数据文件夹。"
+   },
+   "pt": {
+    "title": "Não foi possível escrever um relatório programado",
+    "action": "Verifique o espaço livre e a pasta de dados do serviço de monitorização."
+   }
+  }
  }
 }

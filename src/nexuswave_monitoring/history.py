@@ -79,18 +79,30 @@ def day_of(moment: float) -> str:
 
 
 def period_of(period: str, text: str) -> tuple[date, date]:
-    """First day and the day after the last one of a `day` (YYYY-MM-DD) or a `month` (YYYY-MM)."""
+    """First day and the day after the last one of a `day` (YYYY-MM-DD), the `week` (Monday to Sunday) of a day, or a
+    `month` (YYYY-MM)."""
     if period == "day" and re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}", text):
         first = date.fromisoformat(text)
         after = first + timedelta(days=1)
+    elif period == "week" and re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}", text):
+        day = date.fromisoformat(text)
+        first = day - timedelta(days=day.weekday())
+        after = first + timedelta(days=7)
     elif period == "month" and re.fullmatch(r"[0-9]{4}-[0-9]{2}", text):
         first = date.fromisoformat(text + "-01")
         after = (first + timedelta(days=32)).replace(day=1)
     else:
-        raise ValueError("a report is of a day (YYYY-MM-DD) or of a month (YYYY-MM)")
+        raise ValueError("a report is of a day or a week (YYYY-MM-DD) or of a month (YYYY-MM)")
     if not 2000 <= first.year <= 9000:
         raise ValueError("the year of the report is out of range")
     return first, after
+
+
+def previous_date(period: str, first: date) -> str:
+    """The date of the period before the one that starts on `first`."""
+    if period == "month":
+        return (first - timedelta(days=1)).strftime("%Y-%m")
+    return (first - timedelta(days=1 if period == "day" else 7)).isoformat()
 
 
 def _seconds(day: date) -> float:
@@ -210,6 +222,11 @@ class History:
                  "simulated": bool(sim), "silenced": bool(silenced)}
                 for node, code, severity, began, ended, value, sim, silenced in rows]
 
+    def alarm_spans(self, start: float, end: float) -> list[tuple[Any, ...]]:
+        """(node, code, severity, began, ended, simulated) of the alarms that were active between start and end."""
+        return self.db.execute("SELECT node, code, severity, began, ended, sim FROM alarms "
+                               "WHERE began < ? AND (ended IS NULL OR ended > ?)", (end, start)).fetchall()
+
     def report(self, period: str, text: str, now: float) -> dict[str, Any]:
         first, after = period_of(period, text)
         start, end = _seconds(first), min(_seconds(after), max(now, _seconds(first)))
@@ -241,10 +258,10 @@ class History:
                      "max": high, "simulated": sim}
                     for (node, metric), (count, low, high, total, sim) in sorted(totals.items())]
         return {
-            "period": period, "date": text, "time_zone": "UTC", "from_s": start, "to_s": end,
+            "period": period, "date": first.isoformat() if period == "week" else text, "time_zone": "UTC", "from_s": start, "to_s": end,
             "complete": now >= _seconds(after),
             "simulated": any(item["simulated"] for item in [*readings, *alarms.values()]),
-            "readings": readings, "alarms": list(alarms.values()), "days": daily if period == "month" else [],
+            "readings": readings, "alarms": list(alarms.values()), "days": daily if period != "day" else [],
         }
 
 

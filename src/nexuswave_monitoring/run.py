@@ -180,6 +180,8 @@ def serve(args: argparse.Namespace, service: MonitorService, lines: Iterable[str
                 if chain is not None:
                     service.chain(chain, time.time())
                 service.tick(time.time())
+                if station is not None:
+                    station.run_schedules(time.time())
                 events = list(service.events)
                 service.events.clear()
                 if station is not None:

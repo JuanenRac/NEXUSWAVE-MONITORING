@@ -27,7 +27,7 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import parse_qs, urlsplit
 
-from nexuswave_monitoring import __version__, server_readings
+from nexuswave_monitoring import __version__, export, server_readings
 from nexuswave_monitoring.accounts import (
     SETTINGS_ROLES,
     SILENCE_ROLES,
@@ -37,7 +37,6 @@ from nexuswave_monitoring.accounts import (
     SignInRefused,
     is_loopback,
 )
-from nexuswave_monitoring.history import report_csv
 from nexuswave_monitoring.station import Station
 
 CONFIG_FILE = Path(__file__).resolve().parents[2] / "config" / "web.json"
@@ -59,6 +58,8 @@ READ_TOKEN_VARIABLE = "NEXUSWAVE_MONITORING_READ_TOKEN"
 ADMIN_TOKEN_VARIABLE = "NEXUSWAVE_MONITORING_ADMIN_TOKEN"
 MIN_TOKEN = 16
 MAX_BODY = 16 * 1024
+MAX_REPORTS_BODY = 128 * 1024  # the stations and the schedules together
+CONTENT_TYPES = {"pdf": "application/pdf", "csv": "text/csv; charset=utf-8", "json": "application/json; charset=utf-8"}
 MAX_CONNECTIONS = 32
 TIMEOUT_S = 15
 WRONG_LIMIT, WRONG_WINDOW_S = 10, 300.0
@@ -346,11 +347,11 @@ class Handler(BaseHTTPRequestHandler):
             "readings": list(server.settings.readings) if mode != "keys" or server.demo else [],
         }
 
-    def _body(self) -> Any:
+    def _body(self, most: int = MAX_BODY) -> Any:
         if self.headers.get("Content-Type", "").split(";")[0].strip() != "application/json":
             raise Refused(415, "not_json")
         length = self.headers.get("Content-Length", "")
-        if not length.isdigit() or int(length) > MAX_BODY:
+        if not length.isdigit() or int(length) > most:
             raise Refused(413, "too_long")
         try:
             return json.loads(self.rfile.read(int(length)))
@@ -400,6 +401,14 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/api/server":
             self._json(200, self._server_readings(caller, query.get("node", ""), now))
             return
+        if path.startswith("/api/reports/files/"):
+            name = path.removeprefix("/api/reports/files/")
+            with station.lock:
+                body = station.reports.file(name)
+            if body is None:
+                raise Refused(404, "not_found")
+            self._download(name, body)
+            return
         with station.lock:
             if path == "/api/status":
                 may = {"settings": caller.may(SETTINGS_ROLES), "silences": caller.may(SILENCE_ROLES)}
@@ -415,19 +424,37 @@ class Handler(BaseHTTPRequestHandler):
                                     if row["metric"] == answer["metric"] and row["enabled"]]
             elif path == "/api/alarms/log":
                 answer = {"log": station.history.log()}
-            elif path == "/api/report":
-                answer = station.history.report(query.get("period", "day"), query.get("date", ""), now)
-                if query.get("format") == "csv":
-                    name = f"nexuswave-report-{answer['date']}.csv"
-                    self._reply(200, report_csv(answer).encode("utf-8"), "text/csv; charset=utf-8",
-                                {"Content-Disposition": f'attachment; filename="{name}"'})
+            elif path in ("/api/report", "/api/compare"):
+                period, date = query.get("period", "day"), query.get("date", "")
+                reports = station.reports
+                if path == "/api/compare":
+                    if not reports.config["comparison"]:
+                        raise Refused(403, "comparison_off")
+                    answer = reports.comparison(period, date, now)
+                else:
+                    answer = reports.report(period, date, query.get("station", ""), now)
+                wanted = query.get("format", "")
+                if wanted:
+                    if wanted not in export.FORMATS:
+                        raise ValueError("format is one of " + ", ".join(export.FORMATS))
+                    if not reports.config["export"]:
+                        raise Refused(403, "export_off")
+                    kind = "comparison" if path == "/api/compare" else "report"
+                    self._download(f"nexuswave-{kind}-{answer['date']}.{wanted}",
+                                   export.render(answer, wanted, query.get("lang", "en")))
                     return
+            elif path == "/api/reports":
+                answer = station.reports.view()
             elif path == "/api/settings":
                 answer = {"limits": station.settings.table(), "retention_hours": station.settings.retention_hours,
                           "summary_days": station.settings.summary_days}
             else:
                 raise Refused(404, "not_found")
         self._json(200, answer)
+
+    def _download(self, name: str, body: bytes) -> None:
+        self._reply(200, body, CONTENT_TYPES[name.rsplit(".", 1)[-1]],
+                    {"Content-Disposition": f'attachment; filename="{name}"'})
 
     def _server_readings(self, caller: Caller, node: str, now: float) -> dict[str, Any]:
         """Only a signed in person sees them, with the own token: the server decides what that account may read."""
@@ -442,13 +469,19 @@ class Handler(BaseHTTPRequestHandler):
         print(f"web: {self.client_address[0]} {what}", file=sys.stderr, flush=True)
 
     def _put(self, path: str, query: dict[str, str]) -> None:
-        if path != "/api/settings":
+        if path not in ("/api/settings", "/api/reports"):
             raise Refused(404, "not_found")
         caller = self._writer(SETTINGS_ROLES)
-        body = self._body()
+        body = self._body(MAX_REPORTS_BODY if path == "/api/reports" else MAX_BODY)
         station = self.server.station
         with station.lock:
-            station.change_settings(body, self.server.clock())
+            if path == "/api/reports":
+                try:
+                    station.reports.change(body, self.server.clock())
+                except OSError:
+                    raise Refused(503, "history_unavailable") from None
+            else:
+                station.change_settings(body, self.server.clock())
         self._audit(f"{self._who(caller)} changed the settings: " + json.dumps(body)[:500])
         self._json(200, {"ok": True})
 
