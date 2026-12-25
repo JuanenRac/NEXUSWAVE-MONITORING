@@ -19,7 +19,7 @@ from pathlib import Path
 from typing import Any
 
 from nexuswave_monitoring.history import HistoryConfig, whole_setting
-from nexuswave_monitoring.service import LOST_CODE, NODE_ID, ServiceConfig, parse_service_config
+from nexuswave_monitoring.service import LOST_CODE, NODE_ID, NOTICE_CODES, ServiceConfig, parse_service_config
 
 EDITABLE = ("enabled", "value", "hysteresis", "raise_after_s", "clear_after_s")
 ANY = "*"
@@ -136,7 +136,7 @@ class Settings:
     def _valid_silence(self, item: object) -> bool:
         if not isinstance(item, dict) or set(item) != {"id", "node_id", "code", "until_s", "reason"}:
             return False
-        codes = {ANY, LOST_CODE} | {limit["code"] for limit in self.base["limits"]}
+        codes = {ANY, LOST_CODE, *NOTICE_CODES} | {limit["code"] for limit in self.base["limits"]}
         node, until = item["node_id"], item["until_s"]
         return (isinstance(item["id"], str) and isinstance(node, str) and (node == ANY or bool(NODE_ID.fullmatch(node)))
                 and isinstance(item["code"], str) and item["code"] in codes

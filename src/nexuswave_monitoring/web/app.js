@@ -271,35 +271,156 @@ async function drawCharts() {
 
 /* ---- reports ---- */
 
+const PERIOD_NAMES = { day: "daily", week: "weekly", month: "monthly" };
+let reports = null; // switches, stations, schedules, written files and notices
+
+const comparing = () => $("report-view").value === "comparison";
+
 function reportQuery(extra = {}) {
   const period = $("report-period").value;
   const date = $("report-date").value.slice(0, period === "month" ? 7 : 10);
-  return new URLSearchParams({ period, date, ...extra });
+  const station = comparing() ? "" : $("report-station").value;
+  return new URLSearchParams({ period, date, ...(station ? { station } : {}), ...extra });
 }
+const reportPath = (extra) => `/api/${comparing() ? "compare" : "report"}?${reportQuery(extra)}`;
 
-function drawReport() {
-  if (!report) return;
-  $("report-title").replaceChildren(`NEXUSWAVE · ${t(report.period === "day" ? "daily" : "monthly")} · ${report.date} `, simBadge(report.simulated) || "");
-  $("report").replaceChildren(
-    report.complete ? "" : el("p", { class: "hint", text: t("incomplete") }),
-    el("h2", { text: t("readings") }),
+function reportTables() {
+  return [el("h2", { text: t("readings") }),
     table(["node", "reading", "min", "mean", "max", "samples", ""], report.readings.map((r) =>
       [r.node_id, t(`m.${r.metric}`), number(r.min), number(r.mean), number(r.max), r.count, simBadge(r.simulated)])),
     el("h2", { text: t("tab.alarms") }),
     table(["severity", "node", "alarm", "raised", "active.time", ""], report.alarms.map((a) =>
-      [severityBadge(a.severity), a.node_id, t(`c.${a.code}`), a.raised, duration(a.active_s), simBadge(a.simulated)])));
+      [severityBadge(a.severity), a.node_id, t(`c.${a.code}`), a.raised, duration(a.active_s), simBadge(a.simulated)]))];
+}
+
+function comparisonTables() {
+  const before = (item, value) => (item.previous.has_data ? value : t("no_data"));
+  const summary = report.stations.map((item) => (item.has_data
+    ? [item.name, item.raised, before(item, item.previous.raised), duration(item.alarm_s), duration(item.critical_s),
+      duration(item.lost_s), simBadge(item.simulated)]
+    : [item.name, t("no_data"), "", "", "", "", null]));
+  const values = report.stations.flatMap((item) => Object.entries(item.metrics).map(([metric, now]) => {
+    const past = item.previous.metrics[metric];
+    const change = past ? now.mean - past.mean : null;
+    return [item.name, t(`m.${metric}`), number(now.min), number(now.mean), number(now.max), past ? number(past.mean) : "",
+      change === null ? "" : `${change > 0 ? "+" : ""}${number(change)}`];
+  }));
+  return [el("p", { class: "hint", text: `${t("previous")}: ${report.previous_date}` }),
+    el("h2", { text: t("stations") }),
+    table(["station.name", "raised", "previous", "time.alarm", "time.critical", "time.lost", ""], summary),
+    el("h2", { text: t("readings") }),
+    table(["station.name", "reading", "min", "mean", "max", "previous", "change"], values)];
+}
+
+function drawReport() {
+  if (!report) return;
+  const comparison = Array.isArray(report.stations);
+  $("report-title").replaceChildren(["NEXUSWAVE", comparison ? t("view.comparison") : null, t(PERIOD_NAMES[report.period]), report.date,
+    report.station || null].filter(Boolean).join(" · "), " ", simBadge(report.simulated) || "");
+  $("report").replaceChildren(
+    report.complete ? "" : el("p", { class: "hint", text: t("incomplete") }),
+    ...(comparison ? comparisonTables() : reportTables()));
 }
 
 async function loadReport() {
-  report = await getJson(`/api/report?${reportQuery()}`);
+  $("report-station-field").hidden = comparing();
+  report = null;
+  $("report-title").replaceChildren();
+  $("report").replaceChildren();
+  report = await getJson(reportPath());
   drawReport();
 }
 
-async function download(format) {
-  const response = await api(`/api/report?${reportQuery(format === "csv" ? { format } : {})}`);
-  const link = el("a", { href: URL.createObjectURL(await response.blob()), download: `nexuswave-report-${reportQuery().get("date")}.${format}` });
+async function save(response, name) {
+  const link = el("a", { href: URL.createObjectURL(await response.blob()), download: name });
   link.click();
   setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+}
+
+async function download(format) {
+  const response = await api(reportPath({ format, lang: language }));
+  await save(response, `nexuswave-${comparing() ? "comparison" : "report"}-${reportQuery().get("date")}.${format}`);
+}
+
+/* ---- stations and scheduled reports ---- */
+
+const field = (key, control) => el("label", {}, el("span", { text: t(key) }), control);
+const choose = (name, values, chosen) => {
+  const select = el("select", { "data-key": name }, ...values.map(([value, label]) => el("option", { value, text: label })));
+  select.value = chosen;
+  return select;
+};
+const check = (name, key, on) => el("label", { class: "check" }, el("input", { type: "checkbox", "data-key": name, checked: on }), el("span", { text: t(key) }));
+const removeButton = () => el("button", { type: "button", text: t("remove"), onclick: (event) => event.target.closest(".row").remove() });
+const slug = (name) => name.normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 40);
+
+function stationRow(station) {
+  return el("div", { class: "row filters", "data-id": station.id },
+    field("station.name", el("input", { "data-key": "name", value: station.name, maxlength: 64, required: true })),
+    field("station.nodes", el("input", { "data-key": "nodes", value: station.nodes.join(", "), required: true, size: 40 })),
+    removeButton());
+}
+
+function scheduleRow(item) {
+  return el("div", { class: "row filters" },
+    check("enabled", "enabled", item.enabled),
+    field("s.id", el("input", { "data-key": "id", value: item.id, pattern: "[a-z0-9][a-z0-9\\-]{0,39}", required: true, size: 14 })),
+    field("s.period", choose("period", Object.entries(PERIOD_NAMES).map(([value, key]) => [value, t(key)]), item.period)),
+    field("s.content", choose("content", [["report", t("view.report")], ["comparison", t("view.comparison")]], item.content)),
+    field("station.name", choose("station", [["", t("station.all")], ...reports.config.stations.map((s) => [s.id, s.name])], item.station)),
+    el("fieldset", {}, el("legend", { text: t("s.formats") }), ...["pdf", "csv", "json"].map((name) =>
+      el("label", { class: "check" }, el("input", { type: "checkbox", "data-format": name, checked: item.formats.includes(name) }),
+        el("span", { text: name.toUpperCase() })))),
+    field("s.hour", el("input", { type: "number", "data-key": "hour_utc", min: 0, max: 23, value: item.hour_utc, required: true })),
+    field("s.language", choose("language", LANGUAGES.map((code) => [code, texts[code]._name]), item.language)),
+    field("s.critical", el("input", { type: "number", "data-key": "critical_minutes", min: 0, max: 44640, value: item.critical_minutes, required: true })),
+    field("s.keep", el("input", { type: "number", "data-key": "keep", min: 1, max: 400, value: item.keep, required: true })),
+    check("notify", "s.notify", item.notify),
+    removeButton());
+}
+
+async function drawSchedules() {
+  reports = await getJson("/api/reports");
+  const config = reports.config;
+  fill($("report-station"), [["", t("station.all")], ...config.stations.map((s) => [s.id, s.name])]);
+  for (const name of ["enabled", "comparison", "export", "notify_server"]) $(`sw-${name}`).checked = config[name];
+  $("no-storage").hidden = reports.storage;
+  $("station-rows").replaceChildren(...config.stations.map(stationRow));
+  $("schedule-rows").replaceChildren(...config.schedules.map(scheduleRow));
+  const may = Boolean(status && status.may.settings);
+  for (const control of $("schedules-form").querySelectorAll("input, select, button")) control.disabled = !may;
+  for (const id of ["report-pdf", "report-csv", "report-json"]) $(id).disabled = !config.export;
+  $("report-view").options[1].disabled = !config.comparison;
+  $("report-files").replaceChildren(table(["files", "time", ""], reports.files.map((file) => [file.name, moment(file.written_s),
+    el("button", { type: "button", text: t("download"), disabled: !config.export,
+      onclick: async () => { try { await save(await api(`/api/reports/files/${encodeURIComponent(file.name)}`), file.name); } catch { /* said */ } } })])));
+  $("report-notices").replaceChildren(table(["time", "notices", "s.id", "date", ""], reports.notices.map((item) =>
+    [moment(item.at_s), t(`notice.${item.kind}`), item.schedule, item.date, item.detail])));
+}
+
+function schedulesBody() {
+  const value = (row, key) => row.querySelector(`[data-key="${key}"]`);
+  const used = new Set();
+  const stations = [...$("station-rows").children].map((row, index) => {
+    const name = value(row, "name").value.trim();
+    let id = row.dataset.id || slug(name) || `station-${index + 1}`;
+    while (used.has(id)) id = `${id.slice(0, 36)}-${index + 1}`;
+    used.add(id);
+    return { id, name, nodes: value(row, "nodes").value.split(",").map((node) => node.trim()).filter(Boolean) };
+  });
+  const schedules = [...$("schedule-rows").children].map((row) => {
+    const content = value(row, "content").value;
+    const station = value(row, "station").value;
+    return {
+      id: value(row, "id").value.trim(), enabled: value(row, "enabled").checked, period: value(row, "period").value, content,
+      station: content === "report" && used.has(station) ? station : "",
+      formats: [...row.querySelectorAll("[data-format]")].filter((box) => box.checked).map((box) => box.dataset.format),
+      hour_utc: Number(value(row, "hour_utc").value), language: value(row, "language").value, notify: value(row, "notify").checked,
+      critical_minutes: Number(value(row, "critical_minutes").value), keep: Number(value(row, "keep").value),
+    };
+  });
+  const switches = Object.fromEntries(["enabled", "comparison", "export", "notify_server"].map((name) => [name, $(`sw-${name}`).checked]));
+  return { ...switches, stations, schedules };
 }
 
 /* ---- settings ---- */
@@ -506,7 +627,10 @@ async function show(name) {
   await refresh();
   try {
     if (name === "settings") await drawSettings();
-    if (name === "reports") await loadReport();
+    if (name === "reports") {
+      await drawSchedules();
+      await loadReport();
+    }
   } catch { /* said in the message line */ }
 }
 
@@ -548,6 +672,17 @@ async function start() {
     if (await change("/api/silences", "POST", body)) $("silence-reason").value = "";
   });
   $("report-form").addEventListener("submit", (event) => { event.preventDefault(); loadReport().catch(() => {}); });
+  $("report-pdf").addEventListener("click", () => download("pdf").catch(() => {}));
+  for (const id of ["report-view", "report-period", "report-station"]) $(id).addEventListener("change", () => loadReport().catch(() => {}));
+  $("station-add").addEventListener("click", () => $("station-rows").append(stationRow({ id: "", name: "", nodes: [] })));
+  $("schedule-add").addEventListener("click", () => $("schedule-rows").append(scheduleRow({
+    id: `report-${$("schedule-rows").children.length + 1}`, enabled: true, period: "day", content: "report", station: "",
+    formats: ["pdf"], hour_utc: 6, language, notify: true, critical_minutes: 0, keep: 30,
+  })));
+  $("schedules-form").addEventListener("submit", async (event) => {
+    event.preventDefault();
+    if (await change("/api/reports", "PUT", schedulesBody())) await drawSchedules().catch(() => {});
+  });
   $("report-csv").addEventListener("click", () => download("csv").catch(() => {}));
   $("report-json").addEventListener("click", () => download("json").catch(() => {}));
   $("report-print").addEventListener("click", () => window.print());

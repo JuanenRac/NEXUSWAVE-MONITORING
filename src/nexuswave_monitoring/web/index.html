@@ -99,11 +99,16 @@
   </section>
   <section id="reports" hidden>
     <form id="report-form" class="filters">
-      <label><span data-t="range"></span>
-        <select id="report-period"><option value="day" data-t="daily"></option><option value="month" data-t="monthly"></option></select>
+      <label><span data-t="view"></span>
+        <select id="report-view"><option value="report" data-t="view.report"></option><option value="comparison" data-t="view.comparison"></option></select>
       </label>
+      <label><span data-t="range"></span>
+        <select id="report-period"><option value="day" data-t="daily"></option><option value="week" data-t="weekly"></option><option value="month" data-t="monthly"></option></select>
+      </label>
+      <label id="report-station-field"><span data-t="station.name"></span><select id="report-station"></select></label>
       <label><span data-t="date"></span><input id="report-date" type="date" required></label>
       <button type="submit" data-t="show"></button>
+      <button type="button" id="report-pdf" data-t="download.pdf"></button>
       <button type="button" id="report-csv" data-t="download.csv"></button>
       <button type="button" id="report-json" data-t="download.json"></button>
       <button type="button" id="report-print" data-t="print"></button>
@@ -113,6 +118,30 @@
       <p class="hint" data-t="utc"></p>
       <div id="report"></div>
     </div>
+    <form id="schedules-form">
+      <div class="panel">
+        <h2 data-t="schedules"></h2>
+        <p class="hint" data-t="schedules.help"></p>
+        <p class="hint" id="no-storage" data-t="no_storage" hidden></p>
+        <div class="filters" id="report-switches">
+          <label class="check"><input type="checkbox" id="sw-enabled"><span data-t="schedules.on"></span></label>
+          <label class="check"><input type="checkbox" id="sw-comparison"><span data-t="comparison.on"></span></label>
+          <label class="check"><input type="checkbox" id="sw-export"><span data-t="export.on"></span></label>
+          <label class="check"><input type="checkbox" id="sw-notify_server"><span data-t="server.on"></span></label>
+        </div>
+        <div id="schedule-rows"></div>
+        <button type="button" id="schedule-add" data-t="schedule.add"></button>
+      </div>
+      <div class="panel">
+        <h2 data-t="stations"></h2>
+        <p class="hint" data-t="stations.help"></p>
+        <div id="station-rows"></div>
+        <button type="button" id="station-add" data-t="station.add"></button>
+        <button type="submit" data-t="save"></button>
+      </div>
+    </form>
+    <div class="panel"><h2 data-t="files"></h2><div id="report-files"></div></div>
+    <div class="panel"><h2 data-t="notices"></h2><div id="report-notices"></div></div>
   </section>
   <section id="settings" hidden>
     <form id="settings-form">

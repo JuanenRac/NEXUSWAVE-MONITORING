@@ -58,3 +58,7 @@ The message of an alarm is the reading that raised it, and it is the same every 
 `python -m nexuswave_monitoring report recorded.jsonl` replays recorded messages on their own `timestamp_ms` and prints, per node and reading, the count, minimum, maximum and mean, and per alarm how often it was raised and for how long it was active. `serve --report FILE` writes the same for the run when it ends.
 
 Everything here has been run against simulated readings and a test server only.
+
+## Alarms of the scheduled reports
+
+With the web page or a data folder, the [scheduled reports](WEB.md#stations-comparison-and-scheduled-reports) can raise `report_attention` and `report_failed` (warning) for the node `report-<id of the schedule>`, with the same `node.alarm.event` message as the others. They are off as shipped.

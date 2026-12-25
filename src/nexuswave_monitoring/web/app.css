@@ -107,6 +107,8 @@ td input[type="number"] { width: 92px; }
 .key { display: flex; flex-wrap: wrap; gap: 16px; color: var(--ink-2); font-size: 12px; margin-top: 6px; }
 .key span::before { content: ""; display: inline-block; width: 18px; height: 10px; margin-right: 6px; vertical-align: middle; background: var(--band); border-top: 2px solid var(--series); }
 .key span.limit::before { height: 0; background: none; border-top: 2px dashed var(--critical); }
+.row { border-bottom: 1px solid var(--line); padding-bottom: 10px; }
+#report-switches .check { font-size: 14px; }
 @media print {
   header, nav, footer, .filters, #message { display: none !important; }
   body { background: #fff; color: #000; }

@@ -23,6 +23,7 @@ CONFIG_FILE = Path(__file__).resolve().parents[2] / "config" / "service.json"
 SOURCE = "monitoring"
 SIMULATED_MARK = " [simulated]"  # ends the message of an alarm raised by simulated readings
 LOST_CODE = "telemetry_lost"
+NOTICE_CODES = ("report_attention", "report_failed")  # alarms about the scheduled reports
 SEVERITIES = ("info", "warning", "critical")
 NODE_ID = re.compile(r"[a-z0-9][a-z0-9-]{0,62}")
 LIMIT_KEYS = {"code", "metric", "below", "above", "severity", "hysteresis", "raise_after_s", "clear_after_s"}
@@ -64,7 +65,7 @@ def parse_service_config(data: dict[str, Any]) -> ServiceConfig:
         if not _number(data[key]) or data[key] <= 0:
             raise ValueError(f"{key} must be a number of seconds above 0")
     limits: list[Limit] = []
-    codes = {LOST_CODE}
+    codes = {LOST_CODE, *NOTICE_CODES}
     if not isinstance(data["limits"], list) or not all(isinstance(item, dict) for item in data["limits"]):
         raise ValueError("limits must be a list of objects")
     for item in data["limits"]:
@@ -157,11 +158,14 @@ class MonitorService:
         self.counters: dict[str, tuple[int, int]] = {}  # node: RTP received and lost
         self.resent: float | None = None
         self.latest: dict[str, dict[str, float]] = {}  # node: the last value of each reading
+        self.notices: set[tuple[str, str]] = set()  # alarms of the service itself, such as those of the reports
         # Set by the caller: told every reading taken, and asked whether an alarm is silenced.
         self.observer: Callable[[str, str, float, bool, float], None] | None = None
         self.silenced: Callable[[str, str, float], bool] | None = None
 
     def severity(self, code: str) -> str:
+        if code in NOTICE_CODES:
+            return "warning"
         limit = self.limits.get(code)
         return "critical" if code == LOST_CODE or limit is None else limit.severity
 
@@ -205,6 +209,24 @@ class MonitorService:
             self.messages[node_id, code] = self._text(node_id, "" if value is None else f"{self.limits[code].metric} {value:g}").strip()
         else:
             self.messages.pop((node_id, code), None)
+        self._send(node_id, code, active, now)
+
+    def remember_notice(self, node_id: str, code: str, message: str) -> None:
+        """An alarm of the service that was active before a restart: sent again with the others."""
+        self.notices.add((node_id, code))
+        self.messages[node_id, code] = message
+
+    def notice(self, node_id: str, code: str, active: bool, message: str, now: float) -> None:
+        """Raises or clears an alarm that the service makes itself, not from a reading of a node."""
+        if active:
+            self.remember_notice(node_id, code, message)
+        elif (node_id, code) in self.notices:
+            self.notices.discard((node_id, code))
+            self.messages.pop((node_id, code), None)
+        else:
+            return
+        self.events.append(Event(node_id, code, "raised" if active else "cleared", None, now))
+        self.report.alarm(node_id, code, active, now)
         self._send(node_id, code, active, now)
 
     def reading(self, node_id: str, metric: str, value: object, now: float) -> None:
@@ -307,4 +329,4 @@ class MonitorService:
                 self._send(node, code, True, now)
 
     def active(self) -> set[tuple[str, str]]:
-        return set(self.engine.active) | {(node, LOST_CODE) for node in self.lost}
+        return set(self.engine.active) | {(node, LOST_CODE) for node in self.lost} | self.notices
