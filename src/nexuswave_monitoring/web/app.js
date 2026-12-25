@@ -510,10 +510,25 @@ async function show(name) {
   } catch { /* said in the message line */ }
 }
 
+// Every field that hides what is typed has an eye that shows it and hides it again.
+function nameEye(eye) {
+  const shown = $(eye.dataset.eye).type === "text";
+  eye.setAttribute("aria-pressed", String(shown));
+  eye.setAttribute("aria-label", t(shown ? "secret.hide" : "secret.show"));
+  eye.title = t(shown ? "secret.hide" : "secret.show");
+}
+
+function toggleSecret(eye) {
+  const field = $(eye.dataset.eye);
+  field.type = field.type === "password" ? "text" : "password";
+  nameEye(eye);
+}
+
 function translate() {
   document.documentElement.lang = language;
   document.title = `NEXUSWAVE · ${t("title")}`;
   for (const node of document.querySelectorAll("[data-t]")) node.textContent = t(node.dataset.t);
+  for (const eye of document.querySelectorAll("[data-eye]")) nameEye(eye);
   if (about) {
     if (!allowed()) drawLogin();
   }
@@ -530,6 +545,7 @@ async function start() {
     translate();
     enter().then(() => show(tab));
   });
+  for (const eye of document.querySelectorAll("[data-eye]")) eye.addEventListener("click", () => toggleSecret(eye));
   $("signin").addEventListener("submit", (event) => { event.preventDefault(); signIn().catch(() => {}); });
   $("ask").addEventListener("click", () => { asking = !asking; enter().then(() => show(tab)); });
   $("other-way").addEventListener("click", () => { withKey = !withKey; say(""); drawLogin(); });

@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- The password and access key fields of the web page have an eye that shows what is typed and hides it again; a test stops a secret field without one.
+
 ## [0.0.5] - Web with the sign-in of the server users
 
 - The web page signs people in with their account of NEXUSWAVE-SERVER, second factor and recovery codes included, and its roles say who changes limits (administrator, technician) and silences (also operator). The keys of this service are accepted only while the server does not answer. `sign_in` chooses between this, accounts only, both, or keys only. A page that used only keys needs `sign_in` `keys` to work as before.

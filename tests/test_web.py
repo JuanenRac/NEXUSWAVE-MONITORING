@@ -217,6 +217,16 @@ class LanguagesTest(unittest.TestCase):
         self.assertIn("wrong_token", refused)
         self.assertEqual(sorted(wanted - set(texts)), [])
 
+    def test_every_secret_field_has_an_eye(self):
+        page = (STATIC / "index.html").read_text(encoding="utf-8")
+        script = (STATIC / "app.js").read_text(encoding="utf-8")
+        hidden = re.findall(r'<input[^>]*type="password"[^>]*>', page)
+        self.assertGreaterEqual(len(hidden), 2)
+        for field in hidden:
+            name = re.search(r'id="(\w+)"', field).group(1)
+            self.assertIn(f'{field}<button type="button" class="eye" data-eye="{name}"', page)
+        self.assertIsNone(re.search(r'type:\s*"password"', script), "a field made by the script needs its eye too")
+
     def test_the_page_never_writes_markup_from_data(self):
         script = (STATIC / "app.js").read_text(encoding="utf-8")
         for banned in ("innerHTML", "outerHTML", "insertAdjacentHTML", "document.write", "eval("):
