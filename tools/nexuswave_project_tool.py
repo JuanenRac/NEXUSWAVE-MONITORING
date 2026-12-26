@@ -60,7 +60,7 @@ def test(root: Path) -> None:
     if (root / "tests" / "CMakeLists.txt").is_file():
         if not (root / "build" / "tests").is_dir():
             build(root)
-        _run([_program("ctest"), "--test-dir", "build/tests", "--output-on-failure"], root)
+        _run([_program("ctest"), "--test-dir", "build/tests", "--output-on-failure", "--no-tests=error"], root)
     if list((root / "tests").glob("test_*.py")):
         _run([sys.executable, "-m", "unittest", "discover", "-s", "tests", "-p", "test_*.py"], root)
     if (root / "gradlew").is_file():

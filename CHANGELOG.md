@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- Shared project tool: `ctest` runs with `--no-tests=error`, so a test build that registers no test fails instead of passing.
+- The changelog is no longer merged with `merge=union`, which left entries repeated or in the wrong section.
 - Fixed: a report file too large to be sent also held back the smaller files that came after it (a large PDF kept the CSV out of the e-mail); each file that fits within the limit is now sent.
 
 ## [0.0.6] - Reports by email and Telegram, filtered history and metrics
