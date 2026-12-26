@@ -383,7 +383,7 @@ async function drawSchedules() {
   reports = await getJson("/api/reports");
   const config = reports.config;
   fill($("report-station"), [["", t("station.all")], ...config.stations.map((s) => [s.id, s.name])]);
-  for (const name of ["enabled", "comparison", "export", "notify_server"]) $(`sw-${name}`).checked = config[name];
+  for (const name of ["enabled", "comparison", "export", "notify_server", "send_server"]) $(`sw-${name}`).checked = config[name];
   $("no-storage").hidden = reports.storage;
   $("station-rows").replaceChildren(...config.stations.map(stationRow));
   $("schedule-rows").replaceChildren(...config.schedules.map(scheduleRow));
@@ -419,7 +419,7 @@ function schedulesBody() {
       critical_minutes: Number(value(row, "critical_minutes").value), keep: Number(value(row, "keep").value),
     };
   });
-  const switches = Object.fromEntries(["enabled", "comparison", "export", "notify_server"].map((name) => [name, $(`sw-${name}`).checked]));
+  const switches = Object.fromEntries(["enabled", "comparison", "export", "notify_server", "send_server"].map((name) => [name, $(`sw-${name}`).checked]));
   return { ...switches, stations, schedules };
 }
 

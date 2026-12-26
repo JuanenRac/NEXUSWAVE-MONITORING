@@ -627,5 +627,42 @@
     "action": "Verifique o espaço livre e a pasta de dados do serviço de monitorização."
    }
   }
+ },
+ "network_path_down": {
+  "severity": "warning",
+  "text": {
+   "en": {
+    "title": "One network path is down",
+    "action": "The audio goes on by the other path. Check the cable and the switch of the silent one."
+   },
+   "es": {
+    "title": "Un camino de red caído",
+    "action": "El audio sigue por el otro camino. Revise el cable y el conmutador del que calla."
+   },
+   "de": {
+    "title": "Ein Netzwerkpfad ist ausgefallen",
+    "action": "Der Ton läuft über den anderen Pfad weiter. Kabel und Switch des stummen Pfads prüfen."
+   },
+   "fr": {
+    "title": "Un chemin réseau est coupé",
+    "action": "L'audio continue par l'autre chemin. Vérifiez le câble et le commutateur du chemin muet."
+   },
+   "it": {
+    "title": "Un percorso di rete è caduto",
+    "action": "L'audio continua sull'altro percorso. Controllare il cavo e lo switch di quello muto."
+   },
+   "ja": {
+    "title": "ネットワーク経路の片方が断",
+    "action": "音声はもう一方の経路で継続しています。途絶えた経路のケーブルとスイッチを確認してください。"
+   },
+   "zh": {
+    "title": "一条网络路径中断",
+    "action": "音频仍通过另一条路径传输。请检查中断路径的网线和交换机。"
+   },
+   "pt": {
+    "title": "Um caminho de rede caiu",
+    "action": "O áudio continua pelo outro caminho. Verifique o cabo e o comutador do que está mudo."
+   }
+  }
  }
 }
