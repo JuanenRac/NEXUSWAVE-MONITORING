@@ -104,7 +104,10 @@ function drawOverview() {
   $("summary").replaceChildren(tile(status.nodes.length, "nodes"), tile(status.active.length, "active.count", critical ? "critical" : ""),
     tile(status.silences.length, "silences.count"));
   $("active").replaceChildren(status.active.length ? el("div", { class: "panel" }, el("h2", { text: t("active.count") }), activeTable()) : "");
-  $("nodes").replaceChildren(...status.nodes.map((node) => {
+  const rank = (node) => (node.lost ? 0 : status.active.some((alarm) => alarm.node_id === node.node_id && alarm.severity === "critical") ? 1
+    : status.active.some((alarm) => alarm.node_id === node.node_id) || node.outside.length ? 2 : 3);
+  // Those that need a look first.
+  $("nodes").replaceChildren(...[...status.nodes].sort((a, b) => rank(a) - rank(b) || a.node_id.localeCompare(b.node_id)).map((node) => {
     const alarms = status.active.filter((alarm) => alarm.node_id === node.node_id);
     const worst = alarms.some((alarm) => alarm.severity === "critical") ? "critical" : "warning";
     const state = node.lost ? el("span", { class: "badge critical", text: t("state.lost") })
@@ -113,8 +116,11 @@ function drawOverview() {
     return el("div", { class: "card" },
       el("h3", {}, el("span", { text: node.node_id }), state),
       el("dl", {}, ...Object.entries(node.metrics).sort().flatMap(([metric, value]) =>
-        [el("dt", { text: t(`m.${metric}`) }), el("dd", { text: number(value) })])),
-      el("p", { class: "hint" }, moment(node.last_s), " ", simBadge(node.simulated) || ""));
+        [el("dt", { text: t(`m.${metric}`) }), node.outside.includes(metric)
+          ? el("dd", { class: "outside", title: t("outside"), text: `▲ ${number(value)}` })
+          : el("dd", { text: number(value) })])),
+      el("p", { class: "hint" }, moment(node.last_s), node.lost ? ` · ${t("silent.for")} ${duration(status.now_s - node.last_s)}` : "",
+        " ", simBadge(node.simulated) || ""));
   }));
   if (status.nodes.length === 0) $("nodes").replaceChildren(empty());
 }
@@ -133,12 +139,50 @@ async function drawAlarms() {
       ? el("button", { type: "button", text: t("remove"), onclick: () => change(`/api/silences/${encodeURIComponent(item.id)}`, "DELETE") })
       : "",
   ])));
-  const { log } = await getJson("/api/alarms/log");
+  fill($("log-node"), [["", t("all")], ...status.nodes.map((node) => [node.node_id, node.node_id])]);
+  fill($("log-severity"), [["", t("all")], ...["info", "warning", "critical"].map((name) => [name, t(`severity.${name}`)])]);
+  const { log } = await getJson(`/api/alarms/log?${logQuery()}`);
   $("alarm-log").replaceChildren(table(["severity", "node", "alarm", "since", "ended", ""], log.map((alarm) => [
     severityBadge(alarm.severity), alarm.node_id, t(`c.${alarm.code}`), moment(alarm.began_s),
     alarm.ended_s === null ? t("still.active") : moment(alarm.ended_s),
     el("span", {}, alarm.silenced ? el("span", { class: "badge quiet", text: t("silenced") }) : "", " ", simBadge(alarm.simulated) || ""),
   ])));
+}
+
+const logQuery = (extra = {}) => new URLSearchParams({ node: $("log-node").value, severity: $("log-severity").value, ...extra });
+
+async function downloadList(path, name) {
+  await save(await api(path), name);
+}
+
+/* ---- a sound and a notice of the browser for a new critical alarm: off until switched on here ---- */
+
+let known = null; // the critical alarms already seen; null until the first look
+
+function beep() {
+  try {
+    const sound = new AudioContext();
+    const tone = sound.createOscillator();
+    tone.frequency.value = 880;
+    tone.connect(sound.destination);
+    tone.start();
+    tone.stop(sound.currentTime + 0.4);
+    tone.onended = () => sound.close();
+  } catch { /* a browser without sound */ }
+}
+
+function announce() {
+  const now = status.active.filter((alarm) => alarm.severity === "critical" && !alarm.silenced);
+  const keys = new Set(now.map((alarm) => `${alarm.node_id}/${alarm.code}`));
+  const fresh = known === null ? [] : now.filter((alarm) => !known.has(`${alarm.node_id}/${alarm.code}`));
+  known = keys;
+  if (!$("notify").checked || fresh.length === 0) return;
+  beep();
+  if (window.Notification && Notification.permission === "granted") {
+    for (const alarm of fresh.slice(0, 3)) {
+      new Notification("NEXUSWAVE", { body: `${alarm.node_id}: ${t(`c.${alarm.code}`)}${alarm.simulated ? ` (${t("simulated")})` : ""}` });
+    }
+  }
 }
 
 async function change(path, method, body) {
@@ -605,6 +649,7 @@ async function refresh() {
   if (!allowed()) return;
   try {
     status = await getJson("/api/status");
+    announce();
     if ($("message").textContent === t("offline")) say("");
     $("simulated").hidden = !status.simulated;
     $("version").textContent = status.version;
@@ -681,6 +726,18 @@ async function start() {
     location.reload();
   });
   for (const button of $("tabs").children) button.addEventListener("click", () => show(button.dataset.tab));
+  $("notify").checked = stored("notify") === "1";
+  $("notify").addEventListener("change", () => {
+    try { localStorage.setItem("notify", $("notify").checked ? "1" : "0"); } catch { /* private window */ }
+    // The browser only asks from a touch of the person; the sound needs no permission.
+    if ($("notify").checked && window.Notification && Notification.permission === "default") Notification.requestPermission();
+  });
+  for (const id of ["log-node", "log-severity"]) $(id).addEventListener("change", refresh);
+  $("log-csv").addEventListener("click", () => downloadList(`/api/alarms/log?${logQuery({ format: "csv" })}`, "nexuswave-alarms.csv").catch(() => {}));
+  $("chart-csv").addEventListener("click", () => {
+    const query = new URLSearchParams({ node: $("chart-node").value, metric: $("chart-metric").value, hours: $("chart-hours").value, format: "csv" });
+    downloadList(`/api/history?${query}`, `nexuswave-${$("chart-node").value}-${$("chart-metric").value}.csv`).catch(() => {});
+  });
   for (const id of ["station-node", "chart-node", "chart-metric", "chart-hours", "chart-table"]) $(id).addEventListener("change", refresh);
   $("silence").addEventListener("submit", async (event) => {
     event.preventDefault();
@@ -710,7 +767,11 @@ async function start() {
   const known = [...$("tabs").children].some((button) => button.dataset.tab === asked);
   await enter();
   await show(known ? asked : "overview");
-  setInterval(() => { if (!document.hidden && (tab === "overview" || tab === "charts")) refresh(); }, 5000);
+  setInterval(() => {
+    if (!document.hidden && (tab === "overview" || tab === "charts")) refresh();
+    // With the notice on, the alarms are also read elsewhere and while the page is behind another.
+    else if ($("notify").checked && allowed()) getJson("/api/status").then((answer) => { status = answer; announce(); }, () => {});
+  }, 5000);
   // Asks the server less often: it limits how many requests an address makes.
   setInterval(() => { if (!document.hidden && tab === "station") refresh(); }, 15000);
 }

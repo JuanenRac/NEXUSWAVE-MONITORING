@@ -13,6 +13,7 @@ from __future__ import annotations
 import hmac
 import json
 import os
+import re
 import socket
 import socketserver
 import sqlite3
@@ -27,7 +28,7 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import parse_qs, urlsplit
 
-from nexuswave_monitoring import __version__, export, server_readings
+from nexuswave_monitoring import __version__, export, metrics, server_readings
 from nexuswave_monitoring.accounts import (
     SETTINGS_ROLES,
     SILENCE_ROLES,
@@ -37,6 +38,8 @@ from nexuswave_monitoring.accounts import (
     SignInRefused,
     is_loopback,
 )
+from nexuswave_monitoring.history import MAX_LOG
+from nexuswave_monitoring.service import SEVERITIES
 from nexuswave_monitoring.station import Station
 
 CONFIG_FILE = Path(__file__).resolve().parents[2] / "config" / "web.json"
@@ -48,7 +51,7 @@ STATIC = {
     "/i18n.json": ("i18n.json", "application/json; charset=utf-8"),
 }
 REQUIRED_KEYS = {"enabled", "host", "port", "cert_file", "key_file", "allow_plaintext"}
-OPTIONAL_KEYS = {"sign_in", "server", "server_ca_file", "server_allow_plaintext", "session_grace_minutes", "readings"}
+OPTIONAL_KEYS = {"sign_in", "server", "server_ca_file", "server_allow_plaintext", "session_grace_minutes", "readings", "metrics"}
 KEYS = REQUIRED_KEYS | OPTIONAL_KEYS
 # server: accounts of the server, the keys of this service only while it does not answer. server_only: accounts only.
 # server_and_keys: both, always. keys: the keys of this service only, the server is not asked.
@@ -87,6 +90,7 @@ class WebSettings:
     server_allow_plaintext: bool = False
     session_grace_minutes: int = 5
     readings: tuple[str, ...] = server_readings.READINGS
+    metrics: bool = False  # GET /metrics for Prometheus
 
     @property
     def local(self) -> bool:
@@ -98,7 +102,7 @@ def parse_web_config(data: object) -> WebSettings:
         raise ValueError("the web configuration has " + ", ".join(sorted(REQUIRED_KEYS)) + " and optionally "
                          + ", ".join(sorted(OPTIONAL_KEYS)))
     data = {**{key: getattr(WebSettings, key) for key in OPTIONAL_KEYS}, **data}
-    for key in ("enabled", "allow_plaintext", "server_allow_plaintext"):
+    for key in ("enabled", "allow_plaintext", "server_allow_plaintext", "metrics"):
         if not isinstance(data[key], bool):
             raise ValueError(f"{key} is true or false")
     for key in ("host", "cert_file", "key_file", "server", "server_ca_file"):
@@ -391,6 +395,13 @@ class Handler(BaseHTTPRequestHandler):
             name, content_type = STATIC[path]
             self._reply(200, (STATIC_FOLDER / name).read_bytes(), content_type)
             return
+        if path == "/metrics" and self.server.settings.metrics:
+            self._reader()
+            station = self.server.station
+            with station.lock:
+                text = metrics.render(station.status(self.server.clock()))
+            self._reply(200, text.encode(), metrics.CONTENT_TYPE)
+            return
         if not path.startswith("/api/"):
             raise Refused(404, "not_found")
         if path == "/api/session":
@@ -422,8 +433,19 @@ class Handler(BaseHTTPRequestHandler):
                 answer = station.history.query(query.get("node", ""), query.get("metric", ""), hours, now)
                 answer["limits"] = [row for row in station.settings.table()
                                     if row["metric"] == answer["metric"] and row["enabled"]]
+                if self._wants_csv(query, station):
+                    self._download(re.sub(r"[^A-Za-z0-9_.-]", "-", f"nexuswave-{answer['node_id']}-{answer['metric']}")[:120] + ".csv",
+                                   export.points_csv(answer).encode("utf-8"))
+                    return
             elif path == "/api/alarms/log":
-                answer = {"log": station.history.log()}
+                node, severity = query.get("node", ""), query.get("severity", "")
+                if severity and severity not in SEVERITIES:
+                    raise ValueError("severity is one of " + ", ".join(SEVERITIES))
+                answer = {"log": station.history.log(200, node, severity)}
+                if self._wants_csv(query, station):
+                    self._download("nexuswave-alarms.csv",
+                                   export.log_csv(station.history.log(MAX_LOG, node, severity)).encode("utf-8"))
+                    return
             elif path in ("/api/report", "/api/compare"):
                 period, date = query.get("period", "day"), query.get("date", "")
                 reports = station.reports
@@ -451,6 +473,17 @@ class Handler(BaseHTTPRequestHandler):
             else:
                 raise Refused(404, "not_found")
         self._json(200, answer)
+
+    def _wants_csv(self, query: dict[str, str], station: Station) -> bool:
+        """Whether a list is asked as a file; the switch of the downloads applies."""
+        wanted = query.get("format", "")
+        if not wanted:
+            return False
+        if wanted != "csv":
+            raise ValueError("format is csv")
+        if not station.reports.config["export"]:
+            raise Refused(403, "export_off")
+        return True
 
     def _download(self, name: str, body: bytes) -> None:
         self._reply(200, body, CONTENT_TYPES[name.rsplit(".", 1)[-1]],

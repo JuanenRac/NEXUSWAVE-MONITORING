@@ -8,6 +8,7 @@ from __future__ import annotations
 import csv
 import io
 import json
+from datetime import datetime, timezone
 from functools import lru_cache
 from pathlib import Path
 from typing import Any
@@ -125,3 +126,37 @@ def render(data: dict[str, Any], format: str, language: str) -> bytes:
         return (comparison_csv(data) if comparison else report_csv(data)).encode("utf-8")
     document = comparison_document(data, language) if comparison else report_document(data, language)
     return pdf.render(document, language)
+
+
+LOG_COLUMNS = ("node_id", "code", "severity", "began_utc", "ended_utc", "active_s", "value", "simulated", "silenced")
+POINT_COLUMNS = ("time_utc", "node_id", "metric", "min", "mean", "max", "samples", "simulated")
+
+
+def _utc(seconds: float) -> str:
+    return datetime.fromtimestamp(seconds, timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def _table(columns: tuple[str, ...], rows: list[dict[str, Any]]) -> str:
+    out = io.StringIO()
+    writer = csv.DictWriter(out, columns, restval="", lineterminator="\r\n")
+    writer.writeheader()
+    writer.writerows({key: _cell(value) if isinstance(value, str) else value for key, value in row.items()} for row in rows)
+    return out.getvalue()
+
+
+def log_csv(log: list[dict[str, Any]]) -> str:
+    """The alarm history; an alarm still active has no end and no duration."""
+    return _table(LOG_COLUMNS, [{
+        **{key: item[key] for key in ("node_id", "code", "severity", "simulated", "silenced")},
+        "began_utc": _utc(item["began_s"]), "ended_utc": "" if item["ended_s"] is None else _utc(item["ended_s"]),
+        "active_s": "" if item["ended_s"] is None else round(item["ended_s"] - item["began_s"]),
+        "value": "" if item["value"] is None else item["value"],
+    } for item in log])
+
+
+def points_csv(history: dict[str, Any]) -> str:
+    """The points of one chart."""
+    return _table(POINT_COLUMNS, [{
+        "time_utc": _utc(point["t"]), "node_id": history["node_id"], "metric": history["metric"], "min": point["min"],
+        "mean": round(point["mean"], 4), "max": point["max"], "samples": point["count"], "simulated": point["simulated"],
+    } for point in history["points"]])

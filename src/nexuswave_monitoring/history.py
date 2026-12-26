@@ -215,9 +215,11 @@ class History:
                        for t, low, high, total, count, sim in rows],
         }
 
-    def log(self, limit: int = 200) -> list[dict[str, Any]]:
+    def log(self, limit: int = 200, node: str = "", severity: str = "") -> list[dict[str, Any]]:
+        """The newest alarms, of one node and one severity when they are given."""
         rows = self.db.execute("SELECT node, code, severity, began, ended, value, sim, silenced FROM alarms "
-                               "ORDER BY began DESC, id DESC LIMIT ?", (limit,)).fetchall()
+                               "WHERE (? = '' OR node = ?) AND (? = '' OR severity = ?) ORDER BY began DESC, id DESC LIMIT ?",
+                               (node, node, severity, severity, limit)).fetchall()
         return [{"node_id": node, "code": code, "severity": severity, "began_s": began, "ended_s": ended, "value": value,
                  "simulated": bool(sim), "silenced": bool(silenced)}
                 for node, code, severity, began, ended, value, sim, silenced in rows]

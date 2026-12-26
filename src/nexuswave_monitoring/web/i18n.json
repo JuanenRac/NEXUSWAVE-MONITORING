@@ -215,7 +215,10 @@
   "err.comparison_off": "The station comparison is switched off.",
   "err.export_off": "Downloads are switched off.",
   "err.history_unavailable": "It could not be saved.",
-  "download": "Download"
+  "download": "Download",
+  "notify.critical": "Sound on a critical alarm",
+  "outside": "Beyond its limit",
+  "silent.for": "silent for"
  },
  "es": {
   "_name": "Español",
@@ -433,7 +436,10 @@
   "err.comparison_off": "La comparativa de emisoras está desactivada.",
   "err.export_off": "Las descargas están desactivadas.",
   "err.history_unavailable": "No se ha podido guardar.",
-  "download": "Descargar"
+  "download": "Descargar",
+  "notify.critical": "Sonido ante una alarma crítica",
+  "outside": "Fuera de su límite",
+  "silent.for": "sin señal desde hace"
  },
  "de": {
   "_name": "Deutsch",
@@ -651,7 +657,10 @@
   "err.comparison_off": "Der Sendervergleich ist ausgeschaltet.",
   "err.export_off": "Downloads sind ausgeschaltet.",
   "err.history_unavailable": "Speichern war nicht möglich.",
-  "download": "Herunterladen"
+  "download": "Herunterladen",
+  "notify.critical": "Ton bei kritischem Alarm",
+  "outside": "Außerhalb des Grenzwerts",
+  "silent.for": "stumm seit"
  },
  "fr": {
   "_name": "Français",
@@ -869,7 +878,10 @@
   "err.comparison_off": "La comparaison des stations est désactivée.",
   "err.export_off": "Les téléchargements sont désactivés.",
   "err.history_unavailable": "Enregistrement impossible.",
-  "download": "Télécharger"
+  "download": "Télécharger",
+  "notify.critical": "Son à une alarme critique",
+  "outside": "Hors limite",
+  "silent.for": "muet depuis"
  },
  "it": {
   "_name": "Italiano",
@@ -1087,7 +1099,10 @@
   "err.comparison_off": "Il confronto tra emittenti è disattivato.",
   "err.export_off": "I download sono disattivati.",
   "err.history_unavailable": "Impossibile salvare.",
-  "download": "Scarica"
+  "download": "Scarica",
+  "notify.critical": "Suono per un allarme critico",
+  "outside": "Fuori limite",
+  "silent.for": "muto da"
  },
  "ja": {
   "_name": "日本語",
@@ -1305,7 +1320,10 @@
   "err.comparison_off": "放送局の比較は無効です。",
   "err.export_off": "ダウンロードは無効です。",
   "err.history_unavailable": "保存できませんでした。",
-  "download": "ダウンロード"
+  "download": "ダウンロード",
+  "notify.critical": "重大アラームで音を鳴らす",
+  "outside": "しきい値を超えています",
+  "silent.for": "無通信時間"
  },
  "zh": {
   "_name": "简体中文",
@@ -1523,7 +1541,10 @@
   "err.comparison_off": "电台对比已关闭。",
   "err.export_off": "下载已关闭。",
   "err.history_unavailable": "无法保存。",
-  "download": "下载"
+  "download": "下载",
+  "notify.critical": "严重告警时发声",
+  "outside": "超出限值",
+  "silent.for": "无数据时长"
  },
  "pt": {
   "_name": "Português",
@@ -1741,6 +1762,9 @@
   "err.comparison_off": "A comparação de emissoras está desativada.",
   "err.export_off": "As transferências estão desativadas.",
   "err.history_unavailable": "Não foi possível guardar.",
-  "download": "Transferir"
+  "download": "Transferir",
+  "notify.critical": "Som num alarme crítico",
+  "outside": "Fora do limite",
+  "silent.for": "sem sinal há"
  }
 }
