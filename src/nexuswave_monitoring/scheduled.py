@@ -290,8 +290,8 @@ class Scheduled:
                 content = path.read_bytes()
             except OSError:
                 continue
-            size += len(content)
-            if size <= MAX_SENT_BYTES:  # one that is too large stays on the page only
+            if size + len(content) <= MAX_SENT_BYTES:  # one that does not fit stays on the page only
+                size += len(content)
                 files.append({"name": path.name, "data": base64.b64encode(content).decode("ascii")})
         self.outbox.append({"schedule": schedule["id"], "date": date,
                             "body": {"subject": subject[:150], "text": text[:4000], "files": files}})

@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- Fixed: a report file too large to be sent also held back the smaller files that came after it (a large PDF kept the CSV out of the e-mail); each file that fits within the limit is now sent.
+
 ## [0.0.6] - Reports by email and Telegram, filtered history and metrics
 
 - Alarm history of the page: filtered by node and severity, and the whole history kept downloaded as CSV.
