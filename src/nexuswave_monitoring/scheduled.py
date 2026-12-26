@@ -11,6 +11,7 @@ Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-
 
 from __future__ import annotations
 
+import base64
 import json
 import os
 import re
@@ -30,7 +31,16 @@ ID = re.compile(r"[a-z0-9][a-z0-9-]{0,39}")
 FILE_NAME = re.compile(r"[a-z0-9][a-z0-9-]{0,39}_[0-9]{4}-[0-9]{2}(-[0-9]{2})?\.(pdf|csv|json)")
 MAX_STATIONS, MAX_NODES_OF_STATION, MAX_SCHEDULES, MAX_NOTICES, MAX_KEEP = 64, 64, 20, 100, 400
 RETRY_S, LOOK_EVERY_S = 900, 30
-SWITCHES = {"enabled": False, "comparison": True, "export": True, "notify_server": True}
+SWITCHES = {"enabled": False, "comparison": True, "export": True, "notify_server": True, "send_server": True}
+# The files of one report that go to the server: its limit for a whole request is 1 MiB.
+MAX_SENT_BYTES, MAX_OUTBOX = 700_000, 20
+# Subject word and line for stations over the limit, in the language of the schedule.
+SENT_TEXTS = {
+    "en": ("Report", "Critical alarms over the limit"), "es": ("Informe", "Alarmas críticas por encima del límite"),
+    "de": ("Bericht", "Kritische Alarme über dem Grenzwert"), "fr": ("Rapport", "Alarmes critiques au-delà de la limite"),
+    "it": ("Rapporto", "Allarmi critici oltre il limite"), "ja": ("レポート", "重大アラームが上限を超えました"),
+    "zh": ("报告", "严重告警超过限值"), "pt": ("Relatório", "Alarmes críticos acima do limite"),
+}
 SCHEDULE_DEFAULTS = {"enabled": True, "period": "day", "content": "report", "station": "", "formats": ["pdf"],
                      "hour_utc": 6, "language": "en", "notify": True, "critical_minutes": 0, "keep": 30}
 CONTENTS = ("report", "comparison")
@@ -120,6 +130,7 @@ class Scheduled:
         self.notices: list[dict[str, Any]] = []
         self.raised: dict[str, list[str]] = {}  # "node code": [node, code, message]
         self.retry: dict[str, float] = {}
+        self.outbox: list[dict[str, Any]] = []  # reports that wait to be offered to the server
         self.looked = 0.0
         self._load()
         for node, code, message in self.raised.values():
@@ -251,6 +262,8 @@ class Scheduled:
                 self.done[identifier] = date
                 self.retry.pop(identifier, None)
                 self._alarm(node, FAILED_CODE, False, "", now)
+                if self.config["send_server"]:
+                    self._queue(schedule, date, over)
                 if schedule["notify"]:
                     self._notice(now, "ready", identifier, date)
                 if over:
@@ -264,6 +277,44 @@ class Scheduled:
                 self.save()
             except OSError as error:
                 print(f"{STATE_NAME} cannot be written: {error}", file=sys.stderr, flush=True)
+
+    def _queue(self, schedule: dict[str, Any], date: str, over: list[str]) -> None:
+        assert self.data is not None
+        word, limit = SENT_TEXTS[schedule["language"]]
+        subject = f"NEXUSWAVE - {word} {schedule['id']} {date}"
+        text = f"{subject}\n" + (f"{limit}: {', '.join(over)}\n" if over else "")
+        files, size = [], 0
+        for name in schedule["formats"]:
+            path = self.data / FOLDER_NAME / f"{schedule['id']}_{date}.{name}"
+            try:
+                content = path.read_bytes()
+            except OSError:
+                continue
+            size += len(content)
+            if size <= MAX_SENT_BYTES:  # one that is too large stays on the page only
+                files.append({"name": path.name, "data": base64.b64encode(content).decode("ascii")})
+        self.outbox.append({"schedule": schedule["id"], "date": date,
+                            "body": {"subject": subject[:150], "text": text[:4000], "files": files}})
+        del self.outbox[:-MAX_OUTBOX]
+
+    def take_outbox(self) -> list[dict[str, Any]]:
+        waiting, self.outbox = self.outbox, []
+        return waiting
+
+    def sent(self, schedule: str, date: str, answer: dict[str, Any] | None, now: float) -> None:
+        """What the server said about a report that was offered to it: only a failure is noted."""
+        if answer is None:
+            failed = ["server"]
+        else:
+            failed = [f"{channel}: {answer[channel]}" for channel in ("email", "telegram")
+                      if answer.get(channel, "off") not in ("off", "sent")]
+        if not failed:
+            return
+        self._notice(now, "send_failed", schedule, date, ", ".join(failed))
+        try:
+            self.save()
+        except OSError as error:
+            print(f"{STATE_NAME} cannot be written: {error}", file=sys.stderr, flush=True)
 
     def _write(self, schedule: dict[str, Any], date: str, now: float) -> list[str]:
         """Writes the files of one period and answers the stations over the limit of critical alarm time."""

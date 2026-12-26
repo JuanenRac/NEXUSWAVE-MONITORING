@@ -2,6 +2,7 @@
 
 Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 """
+import base64
 import contextlib
 import csv
 import io
@@ -282,6 +283,39 @@ class WebReportsTest(Folder):
         self.assertEqual(self.call("/api/compare?date=2027-01-14")[0], 403)
         self.assertEqual(self.call("/api/report?date=2027-01-14&format=csv")[0], 403)
         self.assertEqual(self.call("/api/report?date=2027-01-14")[0], 200)
+
+
+class SendTest(unittest.TestCase):
+    def station(self, folder, **config):
+        station = Station(BASE, HistoryConfig(), Path(folder))
+        station.reports.change({"enabled": True, "schedules": [{"id": "daily", "formats": ["csv"], "language": "es"}], **config}, 0)
+        return station
+
+    def test_a_written_report_waits_to_be_offered_to_the_server(self):
+        with tempfile.TemporaryDirectory() as folder:
+            station = self.station(folder)
+            station.reports.tick(1_800_000_000)
+            (item,) = station.reports.take_outbox()
+            self.assertEqual(item["schedule"], "daily")
+            self.assertTrue(item["body"]["subject"].startswith("NEXUSWAVE - Informe daily "))
+            (file,) = item["body"]["files"]
+            self.assertTrue(file["name"].endswith(".csv") and base64.b64decode(file["data"]))
+            self.assertEqual(station.reports.take_outbox(), [])
+            before = len(station.reports.notices)
+            station.reports.sent("daily", item["date"], {"email": "sent", "telegram": "off"}, 1)
+            self.assertEqual(len(station.reports.notices), before)
+            station.reports.sent("daily", item["date"], {"email": "auth", "telegram": "off"}, 2)
+            self.assertEqual((station.reports.notices[-1]["kind"], station.reports.notices[-1]["detail"]), ("send_failed", "email: auth"))
+            station.reports.sent("daily", item["date"], None, 3)
+            self.assertEqual(station.reports.notices[-1]["detail"], "server")
+            station.close()
+
+    def test_switched_off_nothing_is_offered(self):
+        with tempfile.TemporaryDirectory() as folder:
+            station = self.station(folder, send_server=False)
+            station.reports.tick(1_800_000_000)
+            self.assertEqual(station.reports.take_outbox(), [])
+            station.close()
 
 
 if __name__ == "__main__":

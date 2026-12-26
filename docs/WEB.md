@@ -80,6 +80,8 @@ A **schedule** writes the report or the comparison of each day, week or month th
 
 A schedule can give **notices**: on the page when a report is written, and as alarms of severity warning, on the page and on the server, when a station had critical alarms for more than `critical_minutes` (`report_attention`) or a report could not be written (`report_failed`; tried again every 15 minutes). Their node is `report-<id of the schedule>`; the next good report clears them, and they can be silenced like any other.
 
+Each report that is written is also offered to the server (`POST /api/v1/notices/report`, with the ingest token), with its files up to 700 kB. The server sends it by e-mail and Telegram only when an administrator has set those channels up there, both off from the factory (NEXUSWAVE-STUDIO); this service holds none of their secrets. A channel that fails is a notice on the page; it is not sent again. Nothing is sent with `--dry-run`.
+
 The PDF is made by the service itself, with the fonts of the reader: Japanese and Chinese texts need a reader that has its standard Japanese or Chinese font.
 
 | Setting | As shipped | What it does |
@@ -88,6 +90,7 @@ The PDF is made by the service itself, with the fonts of the reader: Japanese an
 | `comparison` | `true` | the comparison is offered |
 | `export` | `true` | files can be downloaded |
 | `notify_server` | `true` | the notices that are alarms are raised |
+| `send_server` | `true` | each report written is offered to the server, which sends it by e-mail or Telegram |
 | `stations` | none | `id`, `name`, `nodes` (at most 64 stations) |
 | `schedules` | none | at most 20; each with the settings below |
 

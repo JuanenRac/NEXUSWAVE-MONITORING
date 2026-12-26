@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- Each scheduled report can reach e-mail and Telegram: it is offered to the server, which sends it by the channels set up there (off from the factory), with its own switch `send_server`; a channel that fails is a notice on the page. Tried against a stand-in server only.
 - Stations (named groups of nodes) and their comparison for a day, week or month with the one before it: readings, alarms raised and time with an alarm, a critical one or without data.
 - Weekly reports, the report of one station, and downloads as PDF (made by the service, without a new dependency, in the eight languages) besides CSV and JSON.
 - Scheduled reports and comparisons written to the data folder, with retention, and notices on the page; alarms `report_attention` and `report_failed` to the server when a station had too long a critical alarm or a report could not be written. Off as shipped; the scheduled reports, the comparison, the downloads and the alarms each have their switch. Tried with simulated readings only.

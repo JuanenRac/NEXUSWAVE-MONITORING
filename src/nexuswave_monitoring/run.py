@@ -117,6 +117,12 @@ def serve(args: argparse.Namespace, service: MonitorService, lines: Iterable[str
                 service.seed(active, time.time())
             seeded = True
 
+    def offer(item: dict[str, Any]) -> None:
+        assert station is not None
+        answer = link.report(item["body"])
+        with lock:
+            station.reports.sent(item["schedule"], item["date"], answer, time.time())
+
     seed()
     store = None if args.events is None else EventStore(args.events)
     # A line of the input, a message of the broker, or None when the input ends.
@@ -162,6 +168,7 @@ def serve(args: argparse.Namespace, service: MonitorService, lines: Iterable[str
                 line = ""
             # The server is asked without the lock: the web page does not wait for it.
             chain = None
+            waiting: list[dict[str, Any]] = []
             if args.chain and time.time() >= next_poll:
                 next_poll = time.time() + 1.0
                 chain = link.chain()
@@ -182,10 +189,15 @@ def serve(args: argparse.Namespace, service: MonitorService, lines: Iterable[str
                 service.tick(time.time())
                 if station is not None:
                     station.run_schedules(time.time())
+                    waiting = station.reports.take_outbox()
                 events = list(service.events)
                 service.events.clear()
                 if station is not None:
                     station.keep(events, time.time())
+            # Outside the lock and the loop: a slow mail server delays neither the alarms nor the web page.
+            if not args.dry_run:
+                for item in waiting:
+                    threading.Thread(target=offer, args=(item,), daemon=True).start()
             for event in events:
                 print(f"{event.kind} {event.metric} on {event.node_id}", file=sys.stderr, flush=True)
                 if store is not None:
