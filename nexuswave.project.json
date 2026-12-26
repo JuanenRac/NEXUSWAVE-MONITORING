@@ -2,7 +2,7 @@
   "schema_version": "1.0",
   "ecosystem": "NEXUSWAVE",
   "name": "NEXUSWAVE-MONITORING",
-  "version": "0.0.5",
+  "version": "0.0.6",
   "role": "Telemetry, health and alarm service used by the server",
   "stack": "Python 3",
   "technologies": [
@@ -14,7 +14,7 @@
   "hardware_bound": false,
   "family": "Core Services",
   "parent": null,
-  "native_version": "0.0.5",
+  "native_version": "0.0.6",
   "build": "python -m unittest discover -s tests",
   "notes": "Service that turns node telemetry and the audio chain status into alarms and history, with configurable rules, and sends the alarms to the server. Tried with simulated readings only. Nothing has been tried on real hardware."
 }
