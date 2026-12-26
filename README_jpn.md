@@ -25,13 +25,13 @@ GPL-3.0-or-later - see LICENSE
 
 <p align="center">
   <img src="https://img.shields.io/badge/License-GPL--3.0--or--later-0284c7.svg" alt="License">
-  <img src="https://img.shields.io/badge/Version-0.0.5-1d4ed8.svg" alt="Version">
+  <img src="https://img.shields.io/badge/Version-0.0.6-1d4ed8.svg" alt="Version">
   <img src="https://img.shields.io/badge/Maturity-scaffolding-94a3b8.svg" alt="Maturity">
 </p>
 
 ---
 
-**現状:** バージョン0.0.5。現時点では、オーディオチェーンの最初の部分があり、自動テストとシミュレーションでのみ確認しています。以下のその他の機能は予定です。実機では何も試していません。
+**現状:** バージョン0.0.6。現時点では、オーディオチェーンの最初の部分があり、自動テストとシミュレーションでのみ確認しています。以下のその他の機能は予定です。実機では何も試していません。
 
 | | |
 |---|---|

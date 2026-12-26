@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.0.6] - Reports by email and Telegram, filtered history and metrics
+
 - Alarm history of the page: filtered by node and severity, and the whole history kept downloaded as CSV.
 - Charts: the points of the reading on screen are downloaded as CSV.
 - `GET /metrics` for Prometheus with the last readings, the silent nodes and the active alarms; off as shipped (`metrics` in the web settings) and only for who may read the page. Tried with simulated readings only.
