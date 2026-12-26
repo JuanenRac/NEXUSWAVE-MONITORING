@@ -27,6 +27,8 @@ The page is off unless `--web` or [`config/web.json`](CONFIGURATION.md) turns it
 * **Reports**: of a day, a week (Monday to Sunday) or a month, in UTC, of everything or of one station; the comparison of the stations; downloads as PDF, CSV or JSON; and the scheduled reports ([below](#stations-comparison-and-scheduled-reports)).
 * **Settings**: the limits of the alarms and how long the data is kept.
 
+The overview puts first the nodes that need a look (silent, then in alarm) and marks the readings beyond a limit that is on, also while the delay of the alarm runs. The switch at the top, off until somebody turns it on in that browser, sounds a tone and shows a notice of the browser for each new critical alarm that is not silenced. The downloads of the chart and of the alarm history follow the `export` switch of the reports.
+
 Readings and alarms that come from simulated data say so on the page and in the reports.
 
 ## Signing in
@@ -126,8 +128,9 @@ The token of a session, or a key when keys are accepted, goes in `Authorization:
 | `GET /api/server?node=` | a person signed in: `power`, `rds`, `silence` and `broadcast_log` of the server |
 | `GET /api/status` | last readings, active alarms, silences, what the caller may change |
 | `GET /api/series` | the readings that have history |
-| `GET /api/history?node=&metric=&hours=` | points of one reading and its limits |
-| `GET /api/alarms/log` | the last 200 alarms |
+| `GET /api/history?node=&metric=&hours=` | points of one reading and its limits; `format=csv` downloads the points |
+| `GET /api/alarms/log?node=&severity=` | the last 200 alarms, of one node or severity when asked; `format=csv` downloads the whole history kept |
+| `GET /metrics` | only with `metrics` on in the settings: last readings, silent nodes and active alarms for Prometheus, with the bearer key or token of a reader |
 | `GET /api/report?period=day&date=YYYY-MM-DD` | report; `period=week` (any day of it) or `period=month&date=YYYY-MM`; `station=` an id; `format=pdf`, `csv` or `json` (a download), `lang=` for the PDF |
 | `GET /api/compare?period=&date=` | comparison of the stations, with the same `format` and `lang` |
 | `GET /api/reports` | switches, stations and schedules, written files and notices |

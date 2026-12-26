@@ -14,6 +14,7 @@
     <div><strong>NEXUSWAVE</strong><span data-t="title"></span></div>
   </div>
   <div class="tools">
+    <label class="check"><input type="checkbox" id="notify"><span data-t="notify.critical"></span></label>
     <label><span class="sr" data-t="language"></span><select id="language"></select></label>
     <div id="account" hidden>
       <span id="who" class="who"></span>
@@ -73,6 +74,7 @@
       <label><span data-t="reading"></span><select id="chart-metric"></select></label>
       <label><span data-t="range"></span><select id="chart-hours"></select></label>
       <label class="check"><input type="checkbox" id="chart-table"><span data-t="table"></span></label>
+      <button type="button" id="chart-csv" data-t="download.csv"></button>
     </div>
     <div class="panel">
       <h2 id="chart-title"></h2>
@@ -95,7 +97,15 @@
       </form>
       <div id="silences"></div>
     </div>
-    <div class="panel"><h2 data-t="history.log"></h2><div id="alarm-log"></div></div>
+    <div class="panel">
+      <h2 data-t="history.log"></h2>
+      <div class="filters">
+        <label><span data-t="node"></span><select id="log-node"></select></label>
+        <label><span data-t="severity"></span><select id="log-severity"></select></label>
+        <button type="button" id="log-csv" data-t="download.csv"></button>
+      </div>
+      <div id="alarm-log"></div>
+    </div>
   </section>
   <section id="reports" hidden>
     <form id="report-form" class="filters">

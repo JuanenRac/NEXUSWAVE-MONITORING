@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+- Alarm history of the page: filtered by node and severity, and the whole history kept downloaded as CSV.
+- Charts: the points of the reading on screen are downloaded as CSV.
+- `GET /metrics` for Prometheus with the last readings, the silent nodes and the active alarms; off as shipped (`metrics` in the web settings) and only for who may read the page. Tried with simulated readings only.
+- Overview: nodes that are silent or in alarm come first, a silent one says for how long, and a reading beyond its limit is marked.
+- A tone and a browser notice for each new critical alarm, off until switched on in that browser.
 - Each scheduled report can reach e-mail and Telegram: it is offered to the server, which sends it by the channels set up there (off from the factory), with its own switch `send_server`; a channel that fails is a notice on the page. Tried against a stand-in server only.
 - Stations (named groups of nodes) and their comparison for a day, week or month with the one before it: readings, alarms raised and time with an alarm, a critical one or without data.
 - Weekly reports, the report of one station, and downloads as PDF (made by the service, without a new dependency, in the eight languages) besides CSV and JSON.

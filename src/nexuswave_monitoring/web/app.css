@@ -118,3 +118,6 @@ td input[type="number"] { width: 92px; }
   body { background: #fff; color: #000; }
   .panel { border: 0; box-shadow: none; }
 }
+
+/* A reading beyond its limit: told by the sign and the weight as well as the colour. */
+dd.outside { font-weight: 800; text-decoration: underline; }

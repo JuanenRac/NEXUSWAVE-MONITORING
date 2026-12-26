@@ -81,6 +81,7 @@ Off as shipped. The first six settings are present in every file; the others may
 | `server_allow_plaintext` | `false` | needed to send passwords over `http://` to a server outside this computer |
 | `session_grace_minutes` | 5 | while the server does not answer, how long a person already signed in may still read; 0 to 60, 0 ends it at once |
 | `readings` | all four | what the Station tab asks the server for: `broadcast_log`, `silence`, `power`, `rds`; an empty list removes the tab |
+| `metrics` | `false` | `true` answers `GET /metrics` in the text format of Prometheus, to the same callers that may read the page |
 
 | `sign_in` | Accounts of the server | Keys of this service |
 |---|---|---|

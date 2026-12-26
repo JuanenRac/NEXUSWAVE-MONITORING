@@ -16,11 +16,24 @@ from typing import Any
 from nexuswave_monitoring.alarms import Event
 from nexuswave_monitoring.history import History, HistoryConfig
 from nexuswave_monitoring.scheduled import Scheduled
-from nexuswave_monitoring.service import MonitorService
+from nexuswave_monitoring.service import ABSOLUTE, MonitorService
 from nexuswave_monitoring.settings import Settings
 
 HISTORY_NAME = "history.sqlite"
 SETTINGS_NAME = "settings.json"
+
+
+def outside(metrics: dict[str, float], limits: list[dict[str, Any]]) -> list[str]:
+    """The readings that are beyond a limit that is on. The alarm may still be waiting for its delay."""
+    found = set()
+    for row in limits:
+        value = metrics.get(row["metric"])
+        if value is None:
+            continue
+        value = abs(value) if row["metric"] in ABSOLUTE else value
+        if value < row["value"] if row["side"] == "below" else value > row["value"]:
+            found.add(row["metric"])
+    return sorted(found)
 
 
 class Station:
@@ -82,9 +95,10 @@ class Station:
     def status(self, now: float) -> dict[str, Any]:
         service = self.service
         self.settings.drop_expired(now)
+        limits = [row for row in self.settings.table() if row["enabled"]]
         nodes = [{
             "node_id": node, "last_s": last, "lost": node in service.lost, "simulated": service.is_simulated(node),
-            "metrics": service.latest.get(node, {}),
+            "metrics": service.latest.get(node, {}), "outside": outside(service.latest.get(node, {}), limits),
         } for node, last in sorted(service.seen.items())]
         active = [{
             "node_id": node, "code": code, "severity": service.severity(code),
