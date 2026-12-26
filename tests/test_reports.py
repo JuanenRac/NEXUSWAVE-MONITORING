@@ -16,6 +16,7 @@ import urllib.request
 import zlib
 from datetime import UTC, datetime
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
@@ -308,6 +309,17 @@ class SendTest(unittest.TestCase):
             self.assertEqual((station.reports.notices[-1]["kind"], station.reports.notices[-1]["detail"]), ("send_failed", "email: auth"))
             station.reports.sent("daily", item["date"], None, 3)
             self.assertEqual(station.reports.notices[-1]["detail"], "server")
+            station.close()
+
+    def test_a_file_that_is_too_large_does_not_hold_back_the_next_ones(self):
+        with tempfile.TemporaryDirectory() as folder:
+            station = Station(BASE, HistoryConfig(), Path(folder))
+            station.reports.change({"enabled": True, "schedules": [{"id": "daily", "formats": ["pdf", "csv"]}]}, 0)
+            with mock.patch.object(export, "render", lambda data, name, language: b"x" * (scheduled.MAX_SENT_BYTES + 1)
+                                   if name == "pdf" else b"small"):
+                station.reports.tick(1_800_000_000)
+            (item,) = station.reports.take_outbox()
+            self.assertEqual([file["name"].rsplit(".", 1)[1] for file in item["body"]["files"]], ["csv"])
             station.close()
 
     def test_switched_off_nothing_is_offered(self):
